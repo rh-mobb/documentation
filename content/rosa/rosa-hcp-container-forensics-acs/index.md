@@ -272,15 +272,15 @@ This guide used `checkpointctl` 1.7.0.
 
 ## 2. Deploy the test workloads
 
-| Workload | Purpose |
-|---|---|
-| `victim-a` | Python app with a canary secret (env var and file), a persistent connection to a "C2" service, and a projected AWS web-identity token |
-| `victim-b` | Java app with a simulated remote-code-execution endpoint |
-| `victim-c` | Pod with a sidecar |
-| `victim-d` | App writing to an EBS-backed PVC |
-| `victim-e` | Distroless-style container (no shell, no `tar`) |
-| `victim-f` | 3 GiB of memory, to measure checkpoint size and duration |
-| `c2-sim` | Simulated command-and-control listener |
+The test uses these workloads:
+
+* `victim-a`: Python app with a canary secret (env var and file), a persistent connection to a "C2" service, and a projected AWS web-identity token
+* `victim-b`: Java app with a simulated remote-code-execution endpoint
+* `victim-c`: Pod with a sidecar
+* `victim-d`: App writing to an EBS-backed PVC
+* `victim-e`: Distroless-style container (no shell, no `tar`)
+* `victim-f`: 3 GiB of memory, to measure checkpoint size and duration
+* `c2-sim`: Simulated command-and-control listener
 
 First create an IAM role with **no permissions** that only `victim-sa` can assume. It's used to show what a stolen web-identity token allows.
 
