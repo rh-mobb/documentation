@@ -1027,10 +1027,10 @@ aws iam delete-role-policy --role-name CustomerLogDistribution-$CLUSTER --policy
 aws iam delete-role --role-name CustomerLogDistribution-$CLUSTER
 aws logs delete-log-group --log-group-name ctllogfwd-$CLUSTER
 # After the Object Lock retention period expires. Object Lock buckets are versioned,
-# so delete every object version; `aws s3 rm` would only add delete markers.
-aws s3api delete-objects --bucket $BUCKET --delete "$(aws s3api list-object-versions --bucket $BUCKET \
-  --query '{Objects: Versions[].{Key: Key, VersionId: VersionId}}' --output json)"
-aws s3api list-object-versions --bucket $BUCKET --query 'length(DeleteMarkers || `[]`)'   # if > 0, delete them the same way
+# so delete every object version and delete marker; `aws s3 rm` would only add delete markers.
+OBJS=$(aws s3api list-object-versions --bucket $BUCKET --output json \
+  | jq '{Objects: [(.Versions // [])[], (.DeleteMarkers // [])[] | {Key, VersionId}]}')
+echo "$OBJS" | jq -e '.Objects | length > 0' >/dev/null && aws s3api delete-objects --bucket $BUCKET --delete "$OBJS"
 aws s3api delete-bucket --bucket $BUCKET
 ```
 
