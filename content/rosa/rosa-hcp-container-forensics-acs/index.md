@@ -294,8 +294,6 @@ EOF
 aws iam create-role --role-name forensics-victim-role --assume-role-policy-document file://victim-role-trust.json
 ```
 
-> **Note:** If you use zsh, write `${OIDC}:sub`, not `$OIDC:sub`. zsh treats `:s`, `:a`, and `:r` after an unbraced variable name as modifiers, so also write `${ACCOUNT}:role`, not `$ACCOUNT:role`.
-
 Now deploy the workloads. The images are pinned to the digests used in this test.
 
 ```bash
@@ -528,6 +526,8 @@ spec:
         volumeMounts: [{name: code, mountPath: /code}]
       volumes: [{name: code, configMap: {name: victim-code}}]
 EOF
+oc wait --for=condition=Available deploy/c2-sim -n forensics-c2 --timeout=5m
+oc wait --for=condition=Available deploy --all -n forensics-victim --timeout=10m
 oc get pods -n forensics-victim -o wide
 oc logs -n forensics-victim deploy/victim-a     # "c2 connected"
 ```
