@@ -19,7 +19,7 @@ This guide differs from [Forwarding and Monitoring ROSA HCP Control Plane Audit 
 
 ### High-Level Audit logs Flow from ROSA HCP to Microsoft Sentinel
 
-![Architecture Diagram of logs flow](images/architecture-logforward.png)
+![Architecture Diagram of logs flow](images/architecture-logforwarding.png)
 
 ## Prerequisites
 
