@@ -182,7 +182,7 @@ kind: Subscription
 metadata: {name: rhacs-operator, namespace: rhacs-operator}
 spec: {channel: rhacs-5.0, name: rhacs-operator, source: redhat-operators, sourceNamespace: openshift-marketplace}
 EOF
-oc get csv -n rhacs-operator -w     # wait for Succeeded
+until oc get csv -n rhacs-operator 2>/dev/null | grep -q Succeeded; do sleep 10; done
 
 cat <<'EOF' | oc apply -f -
 apiVersion: v1
@@ -197,6 +197,8 @@ spec:
     exposure: {route: {enabled: true}}
   egress: {connectivityPolicy: Online}
 EOF
+# The operator creates the deployment shortly after the Central resource, so wait for it to exist first
+oc wait --for=create deploy/central -n stackrox --timeout=5m
 oc wait --for=condition=Available deploy/central -n stackrox --timeout=15m
 
 export CENTRAL=$(oc get route central -n stackrox -o jsonpath='{.spec.host}')
