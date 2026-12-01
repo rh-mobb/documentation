@@ -109,7 +109,7 @@ aws s3api put-bucket-encryption --bucket $BUCKET --server-side-encryption-config
 aws s3api put-object-lock-configuration --bucket $BUCKET --object-lock-configuration \
   '{"ObjectLockEnabled":"Enabled","Rule":{"DefaultRetention":{"Mode":"GOVERNANCE","Days":1}}}'
 # Deny the cluster's own roles
-aws s3api put-bucket-policy --bucket $BUCKET --policy "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::$BUCKET\",\"arn:aws:s3:::$BUCKET/*\"],\"Condition\":{\"ArnLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::$ACCOUNT:role/$CLUSTER-*\",\"arn:aws:iam::$ACCOUNT:role/forensics-victim-role\"]}}}]}"
+aws s3api put-bucket-policy --bucket $BUCKET --policy "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::$BUCKET\",\"arn:aws:s3:::$BUCKET/*\"],\"Condition\":{\"ArnLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::${ACCOUNT}:role/$CLUSTER-*\",\"arn:aws:iam::${ACCOUNT}:role/forensics-victim-role\"]}}}]}"
 ```
 
 For real investigations, put the bucket in a **separate AWS account** and use `COMPLIANCE` mode. Governance mode with 1-day retention keeps this test easy to clean up.
@@ -292,7 +292,7 @@ EOF
 aws iam create-role --role-name forensics-victim-role --assume-role-policy-document file://victim-role-trust.json
 ```
 
-> **Note:** If you use zsh, write `${OIDC}:sub`, not `$OIDC:sub`. zsh treats `:s` and `:a` after a variable name as modifiers.
+> **Note:** If you use zsh, write `${OIDC}:sub`, not `$OIDC:sub`. zsh treats `:s`, `:a`, and `:r` after an unbraced variable name as modifiers, so also write `${ACCOUNT}:role`, not `$ACCOUNT:role`.
 
 Now deploy the workloads. The images are pinned to the digests used in this test.
 
@@ -619,7 +619,7 @@ When decoded, the service account token is **valid for 1 year** (`exp`), with `k
 curl -sk -H "Authorization: Bearer $(cat sa.token)" -H "User-Agent: attacker-curl/1.0" \
   "$API/api/v1/namespaces/forensics-victim/secrets/canary-secret" -o /dev/null -w '%{http_code}\n'   # 200
 aws sts assume-role-with-web-identity --no-sign-request \
-  --role-arn arn:aws:iam::$ACCOUNT:role/forensics-victim-role --role-session-name stolen-token-test \
+  --role-arn arn:aws:iam::${ACCOUNT}:role/forensics-victim-role --role-session-name stolen-token-test \
   --web-identity-token "$(cat aws.token)" > stolen-session.json
 ```
 
@@ -926,7 +926,7 @@ aws logs filter-log-events --log-group-name $LG --filter-pattern '{ $.objectRef.
 # Who deleted a pod
 aws logs filter-log-events --log-group-name $LG --filter-pattern '{ $.objectRef.name = "<pod>" && $.verb = "delete" }'
 # AWS role misuse
-aws cloudtrail lookup-events --lookup-attributes AttributeKey=ResourceName,AttributeValue=arn:aws:iam::$ACCOUNT:role/forensics-victim-role
+aws cloudtrail lookup-events --lookup-attributes AttributeKey=ResourceName,AttributeValue=arn:aws:iam::${ACCOUNT}:role/forensics-victim-role
 ```
 
 What the logs showed:
