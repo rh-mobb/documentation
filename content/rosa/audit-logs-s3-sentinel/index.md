@@ -5,6 +5,7 @@ tags: ["ROSA HCP", "Observability"]
 authors:
   - Charlotte Fung
   - David Coronel
+  - Kevin Collins
 validated_version: "4.22"
 ---
 
@@ -16,7 +17,9 @@ This guide walks through one way to get those logs into Microsoft Sentinel, a cl
 
 This guide differs from [Forwarding and Monitoring ROSA HCP Control Plane Audit Logs with Filebeat](/experts/rosa/audit-logs-filebeat/) by swapping Filebeat for a serverless Lambda function and a Sentinel destination.
 
-> **Architecture diagram needs to be created:** Show the ROSA HCP control plane log forwarder writing to the S3 bucket, the S3 event notification feeding the SQS queue, the Lambda function reading the queue and the S3 objects, and the Lambda function sending records through the Data Collection Endpoint and Data Collection Rule to the custom table in the Sentinel-enabled Log Analytics workspace, with the Microsoft Entra ID app registration used for authentication.
+### High-Level Audit logs Flow from ROSA HCP to Microsoft Sentinel
+
+![Architecture Diagram of logs flow](images/architecture-logforward.png)
 
 ## Prerequisites
 
