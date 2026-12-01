@@ -116,7 +116,10 @@ For real investigations, put the bucket in a **separate AWS account** and use `C
 
 ### 1.4 Create a forensics namespace and a least-privilege responder role
 
-The checkpoint API is reached through the API server's node proxy. On ROSA HCP, **`nodes/proxy` create is the only permission a responder needs to checkpoint**. The `nodes/checkpoint` ClusterRoleBinding from KB 7008477 wasn't required on HCP in this test. `nodes/proxy` also gives exec access to any pod through the kubelet, so grant it only to break-glass identities and alert on its use.
+The checkpoint API is reached through the API server's node proxy, so two permissions are needed:
+
+* The responder needs `nodes/proxy` create. It also gives exec access to any pod through the kubelet, so grant it only to break-glass identities and alert on its use.
+* The API server needs `nodes/checkpoint` create, as described in [KB 7008477](https://access.redhat.com/solutions/7008477). Without it, the checkpoint call returns `HTTP 403` with `Forbidden (user=system:kube-apiserver, verb=create, resource=nodes, subresource(s)=[checkpoint])`. The KB also binds a user called `kube-apiserver`. That name isn't reserved and could match an identity-provider user, so the binding below names only `system:kube-apiserver`.
 
 ```bash
 cat <<'EOF' | oc apply -f -
@@ -159,9 +162,21 @@ kind: RoleBinding
 metadata: {name: forensic-responder-privileged-scc, namespace: forensics-tools}
 roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: "system:openshift:scc:privileged"}
 subjects: [{apiGroup: rbac.authorization.k8s.io, kind: User, name: forensic-responder}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: kube-apiserver-checkpoints}
+rules: [{apiGroups: [""], resources: [nodes/checkpoint], verbs: [get, create]}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: kube-apiserver-checkpoints}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: kube-apiserver-checkpoints}
+subjects: [{apiGroup: rbac.authorization.k8s.io, kind: User, name: system:kube-apiserver}]
 EOF
-oc auth can-i create nodes --subresource=proxy --as=forensic-responder   # yes
-oc auth can-i get secrets -n default --as=forensic-responder             # no
+oc auth can-i create nodes --subresource=proxy --as=forensic-responder              # yes
+oc auth can-i get secrets -n default --as=forensic-responder                        # no
+oc auth can-i create nodes --subresource=checkpoint --as=system:kube-apiserver      # yes
 ```
 
 ### 1.5 Install RHACS 5.0
@@ -980,7 +995,7 @@ The checkpoint call (`nodes/proxy`) is never intercepted. The `admission.stackro
 
 | Area | Result on ROSA HCP 4.22 with RHACS 5.0 |
 |---|---|
-| Kubelet checkpoint API | ✅ Works through `nodes/proxy`. KB RBAC not needed. Memory, process tree, sockets and environment captured; the container keeps running. |
+| Kubelet checkpoint API | ✅ Works through `nodes/proxy` once the API server is granted `nodes/checkpoint` (KB 7008477). Memory, process tree, sockets and environment captured; the container keeps running. |
 | Containers with live TCP connections | ⚠️ Checkpoint fails until the sockets are closed with `ss -K`. Capture socket state first. |
 | Checkpoint file diff | ⚠️ Misses modified files. Also collect the node overlay `upperdir`. |
 | Isolation | ✅ NetworkPolicy and relabel cut C2; the pod survives and probes keep passing. |
@@ -1001,7 +1016,8 @@ oc delete volumesnapshotcontent victim-d-evidence-import
 aws ec2 delete-snapshot --snapshot-id $SNAPH
 oc delete securedcluster --all -n stackrox; oc delete central --all -n stackrox
 oc delete ns stackrox rhacs-operator
-oc delete clusterrole forensic-responder; oc delete clusterrolebinding forensic-responder
+oc delete clusterrole forensic-responder kube-apiserver-checkpoints
+oc delete clusterrolebinding forensic-responder kube-apiserver-checkpoints
 rosa delete machinepool -c $CLUSTER forensics -y; rosa delete machinepool -c $CLUSTER acs -y
 rosa delete log-forwarder -c $CLUSTER <forwarder-id> -y
 aws iam delete-role-policy --role-name forensics-victim-role --policy-name AWSRevokeOlderSessions
