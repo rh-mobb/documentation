@@ -40,6 +40,7 @@ export API=$(oc whoami --show-server)
 export SUBNET_A=<private subnet ID in the first AZ>
 export SUBNET_B=<private subnet ID in the second AZ>
 export BUCKET=${CLUSTER}-forensics-evidence-${ACCOUNT}
+export VICTIM_ROLE=forensics-victim-role-${CLUSTER}
 export NSV=forensics-victim NST=forensics-tools
 export TOOLS_IMG=$(oc get is tools -n openshift -o jsonpath='{.status.tags[0].items[0].dockerImageReference}')
 export RUNID=$(uuidgen | tr 'A-Z' 'a-z' | cut -c1-8)
@@ -109,7 +110,7 @@ aws s3api put-bucket-encryption --bucket $BUCKET --server-side-encryption-config
 aws s3api put-object-lock-configuration --bucket $BUCKET --object-lock-configuration \
   '{"ObjectLockEnabled":"Enabled","Rule":{"DefaultRetention":{"Mode":"GOVERNANCE","Days":1}}}'
 # Deny the cluster's own roles
-aws s3api put-bucket-policy --bucket $BUCKET --policy "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::$BUCKET\",\"arn:aws:s3:::$BUCKET/*\"],\"Condition\":{\"ArnLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::${ACCOUNT}:role/$CLUSTER-*\",\"arn:aws:iam::${ACCOUNT}:role/forensics-victim-role\"]}}}]}"
+aws s3api put-bucket-policy --bucket $BUCKET --policy "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::$BUCKET\",\"arn:aws:s3:::$BUCKET/*\"],\"Condition\":{\"ArnLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::${ACCOUNT}:role/$CLUSTER-*\",\"arn:aws:iam::${ACCOUNT}:role/${VICTIM_ROLE}\"]}}}]}"
 ```
 
 For real investigations, put the bucket in a **separate AWS account** and use `COMPLIANCE` mode. Governance mode with 1-day retention keeps this test easy to clean up.
@@ -306,7 +307,7 @@ cat > victim-role-trust.json <<EOF
  "Action":"sts:AssumeRoleWithWebIdentity",
  "Condition":{"StringEquals":{"${OIDC}:sub":"system:serviceaccount:forensics-victim:victim-sa","${OIDC}:aud":"sts.amazonaws.com"}}}]}
 EOF
-aws iam create-role --role-name forensics-victim-role --assume-role-policy-document file://victim-role-trust.json
+aws iam create-role --role-name ${VICTIM_ROLE} --assume-role-policy-document file://victim-role-trust.json
 ```
 
 Now deploy the workloads. The images are pinned to the digests used in this test.
@@ -443,7 +444,7 @@ spec:
         command: ["python", "/code/app.py"]
         env:
         - {name: CANARY_API_KEY, valueFrom: {secretKeyRef: {name: canary-secret, key: canary}}}
-        - {name: AWS_ROLE_ARN, value: "arn:aws:iam::${ACCOUNT}:role/forensics-victim-role"}
+        - {name: AWS_ROLE_ARN, value: "arn:aws:iam::${ACCOUNT}:role/${VICTIM_ROLE}"}
         - {name: AWS_WEB_IDENTITY_TOKEN_FILE, value: /var/run/secrets/aws/token}
         livenessProbe: {httpGet: {path: /healthz, port: 8080}, periodSeconds: 10}
         volumeMounts:
@@ -636,7 +637,7 @@ When decoded, the service account token is **valid for 1 year** (`exp`), with `k
 curl -sk -H "Authorization: Bearer $(cat sa.token)" -H "User-Agent: attacker-curl/1.0" \
   "$API/api/v1/namespaces/forensics-victim/secrets/canary-secret" -o /dev/null -w '%{http_code}\n'   # 200
 aws sts assume-role-with-web-identity --no-sign-request \
-  --role-arn arn:aws:iam::${ACCOUNT}:role/forensics-victim-role --role-session-name stolen-token-test \
+  --role-arn arn:aws:iam::${ACCOUNT}:role/${VICTIM_ROLE} --role-session-name stolen-token-test \
   --web-identity-token "$(cat aws.token)" > stolen-session.json
 ```
 
@@ -906,7 +907,7 @@ curl -sk -H "Authorization: Bearer $(cat sa.token)" "$API/api/v1/namespaces/$NSV
 
 # AWS: revoke active sessions for the workload role
 NOW=$(date -u +%FT%TZ)
-aws iam put-role-policy --role-name forensics-victim-role --policy-name AWSRevokeOlderSessions \
+aws iam put-role-policy --role-name ${VICTIM_ROLE} --policy-name AWSRevokeOlderSessions \
   --policy-document "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Action\":[\"*\"],\"Resource\":[\"*\"],\"Condition\":{\"DateLessThan\":{\"aws:TokenIssueTime\":\"$NOW\"}}}]}"
 ```
 
@@ -943,7 +944,7 @@ aws logs filter-log-events --log-group-name $LG --filter-pattern '{ $.objectRef.
 # Who deleted a pod
 aws logs filter-log-events --log-group-name $LG --filter-pattern '{ $.objectRef.name = "<pod>" && $.verb = "delete" }'
 # AWS role misuse
-aws cloudtrail lookup-events --lookup-attributes AttributeKey=ResourceName,AttributeValue=arn:aws:iam::${ACCOUNT}:role/forensics-victim-role
+aws cloudtrail lookup-events --lookup-attributes AttributeKey=ResourceName,AttributeValue=arn:aws:iam::${ACCOUNT}:role/${VICTIM_ROLE}
 ```
 
 What the logs showed:
@@ -1020,8 +1021,8 @@ oc delete clusterrole forensic-responder kube-apiserver-checkpoints
 oc delete clusterrolebinding forensic-responder kube-apiserver-checkpoints
 rosa delete machinepool -c $CLUSTER forensics -y; rosa delete machinepool -c $CLUSTER acs -y
 rosa delete log-forwarder -c $CLUSTER <forwarder-id> -y
-aws iam delete-role-policy --role-name forensics-victim-role --policy-name AWSRevokeOlderSessions
-aws iam delete-role --role-name forensics-victim-role
+aws iam delete-role-policy --role-name ${VICTIM_ROLE} --policy-name AWSRevokeOlderSessions
+aws iam delete-role --role-name ${VICTIM_ROLE}
 aws iam delete-role-policy --role-name CustomerLogDistribution-$CLUSTER --policy-name logfwd
 aws iam delete-role --role-name CustomerLogDistribution-$CLUSTER
 aws logs delete-log-group --log-group-name ctllogfwd-$CLUSTER
