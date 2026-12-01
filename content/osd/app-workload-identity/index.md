@@ -4,6 +4,7 @@ title: Connecting OpenShift Dedicated Workloads with Workload Identity Federatio
 tags: ["OSD"]
 authors:
   - Kevin Collins
+  - Kumudu Herath
 validated_version: "4.22"
 ---
 
