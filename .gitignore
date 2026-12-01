@@ -27,3 +27,5 @@ themes/rhds/static/js/rhds
 
 .history
 tmp/
+
+.agents

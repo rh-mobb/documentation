@@ -15,5 +15,6 @@ hero_secondary:
   url: "/experts/aro/quickstart-hcp/"
 hero_background: openshift
 home_featured_paths:
+  - aro/cost-calculator
   - aro/terraform-hcp
 ---

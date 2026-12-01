@@ -1,0 +1,2918 @@
+{
+  "generated_at": "2026-12-01T02:37:07.277Z",
+  "source": "https://learn.microsoft.com/en-us/azure/openshift/support-policies-v4#supported-virtual-machine-sizes",
+  "instances": [
+    {
+      "name": "Standard_D128ads_v7",
+      "vcpus": 128,
+      "memoryGiB": 512,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D128alds_v7",
+      "vcpus": 128,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D128als_v7",
+      "vcpus": 128,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D128as_v7",
+      "vcpus": 128,
+      "memoryGiB": 512,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D128ds_v6",
+      "vcpus": 128,
+      "memoryGiB": 512,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D128lds_v6",
+      "vcpus": 128,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D128ls_v6",
+      "vcpus": 128,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D128s_v6",
+      "vcpus": 128,
+      "memoryGiB": 512,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D128s_v7",
+      "vcpus": 128,
+      "memoryGiB": 512,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D16ads_v5",
+      "vcpus": 16,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D16ads_v6",
+      "vcpus": 16,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D16ads_v7",
+      "vcpus": 16,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D16alds_v6",
+      "vcpus": 16,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D16alds_v7",
+      "vcpus": 16,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D16als_v6",
+      "vcpus": 16,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D16als_v7",
+      "vcpus": 16,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D16as_v4",
+      "vcpus": 16,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_D16as_v5",
+      "vcpus": 16,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_D16as_v6",
+      "vcpus": 16,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D16as_v7",
+      "vcpus": 16,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D16ds_v5",
+      "vcpus": 16,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_D16ds_v6",
+      "vcpus": 16,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_D16lds_v5",
+      "vcpus": 16,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D16lds_v6",
+      "vcpus": 16,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D16ls_v5",
+      "vcpus": 16,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D16ls_v6",
+      "vcpus": 16,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D16s_v3",
+      "vcpus": 16,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_D16s_v4",
+      "vcpus": 16,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_D16s_v5",
+      "vcpus": 16,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_D16s_v6",
+      "vcpus": 16,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_D16s_v7",
+      "vcpus": 16,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D192ds_v6",
+      "vcpus": 192,
+      "memoryGiB": 768,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D192s_v6",
+      "vcpus": 192,
+      "memoryGiB": 768,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D192s_v7",
+      "vcpus": 192,
+      "memoryGiB": 768,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D32ads_v5",
+      "vcpus": 32,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D32ads_v6",
+      "vcpus": 32,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D32ads_v7",
+      "vcpus": 32,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D32alds_v6",
+      "vcpus": 32,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D32alds_v7",
+      "vcpus": 32,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D32als_v6",
+      "vcpus": 32,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D32als_v7",
+      "vcpus": 32,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D32as_v4",
+      "vcpus": 32,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_D32as_v5",
+      "vcpus": 32,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_D32as_v6",
+      "vcpus": 32,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D32as_v7",
+      "vcpus": 32,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D32ds_v5",
+      "vcpus": 32,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_D32ds_v6",
+      "vcpus": 32,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_D32lds_v5",
+      "vcpus": 32,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D32lds_v6",
+      "vcpus": 32,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D32ls_v5",
+      "vcpus": 32,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D32ls_v6",
+      "vcpus": 32,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D32s_v3",
+      "vcpus": 32,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_D32s_v4",
+      "vcpus": 32,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_D32s_v5",
+      "vcpus": 32,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_D32s_v6",
+      "vcpus": 32,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_D32s_v7",
+      "vcpus": 32,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D48ads_v5",
+      "vcpus": 48,
+      "memoryGiB": 192,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D48ads_v6",
+      "vcpus": 48,
+      "memoryGiB": 192,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D48ads_v7",
+      "vcpus": 48,
+      "memoryGiB": 192,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D48alds_v6",
+      "vcpus": 48,
+      "memoryGiB": 96,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D48alds_v7",
+      "vcpus": 48,
+      "memoryGiB": 96,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D48als_v6",
+      "vcpus": 48,
+      "memoryGiB": 96,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D48als_v7",
+      "vcpus": 48,
+      "memoryGiB": 96,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D48as_v4",
+      "vcpus": 48,
+      "memoryGiB": 192,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D48as_v5",
+      "vcpus": 48,
+      "memoryGiB": 192,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D48as_v6",
+      "vcpus": 48,
+      "memoryGiB": 192,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D48as_v7",
+      "vcpus": 48,
+      "memoryGiB": 192,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D48ds_v5",
+      "vcpus": 48,
+      "memoryGiB": 192,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D48ds_v6",
+      "vcpus": 48,
+      "memoryGiB": 192,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_D48lds_v5",
+      "vcpus": 48,
+      "memoryGiB": 96,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D48lds_v6",
+      "vcpus": 48,
+      "memoryGiB": 96,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D48ls_v5",
+      "vcpus": 48,
+      "memoryGiB": 96,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D48ls_v6",
+      "vcpus": 48,
+      "memoryGiB": 96,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D48s_v3",
+      "vcpus": 48,
+      "memoryGiB": 192,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D48s_v4",
+      "vcpus": 48,
+      "memoryGiB": 192,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D48s_v5",
+      "vcpus": 48,
+      "memoryGiB": 192,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D48s_v6",
+      "vcpus": 48,
+      "memoryGiB": 192,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_D48s_v7",
+      "vcpus": 48,
+      "memoryGiB": 192,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D4ads_v5",
+      "vcpus": 4,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D4ads_v6",
+      "vcpus": 4,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D4ads_v7",
+      "vcpus": 4,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D4alds_v6",
+      "vcpus": 4,
+      "memoryGiB": 8,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D4alds_v7",
+      "vcpus": 4,
+      "memoryGiB": 8,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D4als_v6",
+      "vcpus": 4,
+      "memoryGiB": 8,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D4als_v7",
+      "vcpus": 4,
+      "memoryGiB": 8,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D4as_v4",
+      "vcpus": 4,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D4as_v5",
+      "vcpus": 4,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D4as_v6",
+      "vcpus": 4,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D4as_v7",
+      "vcpus": 4,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D4ds_v5",
+      "vcpus": 4,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D4ds_v6",
+      "vcpus": 4,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D4lds_v5",
+      "vcpus": 4,
+      "memoryGiB": 8,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D4lds_v6",
+      "vcpus": 4,
+      "memoryGiB": 8,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D4ls_v5",
+      "vcpus": 4,
+      "memoryGiB": 8,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D4ls_v6",
+      "vcpus": 4,
+      "memoryGiB": 8,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D4s_v3",
+      "vcpus": 4,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D4s_v4",
+      "vcpus": 4,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D4s_v5",
+      "vcpus": 4,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D4s_v6",
+      "vcpus": 4,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D4s_v7",
+      "vcpus": 4,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D64ads_v5",
+      "vcpus": 64,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D64ads_v6",
+      "vcpus": 64,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D64ads_v7",
+      "vcpus": 64,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D64alds_v6",
+      "vcpus": 64,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D64alds_v7",
+      "vcpus": 64,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D64als_v6",
+      "vcpus": 64,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D64als_v7",
+      "vcpus": 64,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D64as_v4",
+      "vcpus": 64,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D64as_v5",
+      "vcpus": 64,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D64as_v6",
+      "vcpus": 64,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D64as_v7",
+      "vcpus": 64,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D64ds_v5",
+      "vcpus": 64,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D64ds_v6",
+      "vcpus": 64,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_D64lds_v5",
+      "vcpus": 64,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D64lds_v6",
+      "vcpus": 64,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D64ls_v5",
+      "vcpus": 64,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D64ls_v6",
+      "vcpus": 64,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D64s_v3",
+      "vcpus": 64,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D64s_v4",
+      "vcpus": 64,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D64s_v5",
+      "vcpus": 64,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D64s_v6",
+      "vcpus": 64,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_D64s_v7",
+      "vcpus": 64,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D8ads_v5",
+      "vcpus": 8,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D8ads_v6",
+      "vcpus": 8,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D8ads_v7",
+      "vcpus": 8,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D8alds_v6",
+      "vcpus": 8,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D8alds_v7",
+      "vcpus": 8,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D8als_v6",
+      "vcpus": 8,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D8als_v7",
+      "vcpus": 8,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D8as_v4",
+      "vcpus": 8,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_D8as_v5",
+      "vcpus": 8,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_D8as_v6",
+      "vcpus": 8,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D8as_v7",
+      "vcpus": 8,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D8ds_v5",
+      "vcpus": 8,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_D8ds_v6",
+      "vcpus": 8,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_D8lds_v5",
+      "vcpus": 8,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D8lds_v6",
+      "vcpus": 8,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D8ls_v5",
+      "vcpus": 8,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D8ls_v6",
+      "vcpus": 8,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D8s_v3",
+      "vcpus": 8,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_D8s_v4",
+      "vcpus": 8,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_D8s_v5",
+      "vcpus": 8,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_D8s_v6",
+      "vcpus": 8,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_D8s_v7",
+      "vcpus": 8,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D96ads_v5",
+      "vcpus": 96,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D96ads_v6",
+      "vcpus": 96,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D96ads_v7",
+      "vcpus": 96,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D96alds_v6",
+      "vcpus": 96,
+      "memoryGiB": 192,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D96alds_v7",
+      "vcpus": 96,
+      "memoryGiB": 192,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D96als_v6",
+      "vcpus": 96,
+      "memoryGiB": 192,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D96als_v7",
+      "vcpus": 96,
+      "memoryGiB": 192,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D96as_v4",
+      "vcpus": 96,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D96as_v5",
+      "vcpus": 96,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D96as_v6",
+      "vcpus": 96,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D96as_v7",
+      "vcpus": 96,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D96ds_v5",
+      "vcpus": 96,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D96ds_v6",
+      "vcpus": 96,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_D96lds_v5",
+      "vcpus": 96,
+      "memoryGiB": 192,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D96lds_v6",
+      "vcpus": 96,
+      "memoryGiB": 192,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D96ls_v5",
+      "vcpus": 96,
+      "memoryGiB": 192,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D96ls_v6",
+      "vcpus": 96,
+      "memoryGiB": 192,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D96s_v5",
+      "vcpus": 96,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_D96s_v6",
+      "vcpus": 96,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_D96s_v7",
+      "vcpus": 96,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E104ids_v5",
+      "vcpus": 104,
+      "memoryGiB": 672,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E104is_v5",
+      "vcpus": 104,
+      "memoryGiB": 672,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E128ads_v7",
+      "vcpus": 128,
+      "memoryGiB": 1024,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E128as_v7",
+      "vcpus": 128,
+      "memoryGiB": 1024,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E128ds_v6",
+      "vcpus": 128,
+      "memoryGiB": 1024,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E128s_v6",
+      "vcpus": 128,
+      "memoryGiB": 1024,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E128s_v7",
+      "vcpus": 128,
+      "memoryGiB": 1024,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E16ads_v5",
+      "vcpus": 16,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E16ads_v6",
+      "vcpus": 16,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E16ads_v7",
+      "vcpus": 16,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E16as_v4",
+      "vcpus": 16,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E16as_v5",
+      "vcpus": 16,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E16as_v6",
+      "vcpus": 16,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E16as_v7",
+      "vcpus": 16,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E16bds_v5",
+      "vcpus": 16,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E16bs_v5",
+      "vcpus": 16,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E16ds_v5",
+      "vcpus": 16,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E16ds_v6",
+      "vcpus": 16,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E16s_v3",
+      "vcpus": 16,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E16s_v4",
+      "vcpus": 16,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E16s_v5",
+      "vcpus": 16,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E16s_v6",
+      "vcpus": 16,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E16s_v7",
+      "vcpus": 16,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E192ids_v6",
+      "vcpus": 192,
+      "memoryGiB": 1536,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E192is_v6",
+      "vcpus": 192,
+      "memoryGiB": 1832,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E192s_v7",
+      "vcpus": 192,
+      "memoryGiB": 1536,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E20ads_v5",
+      "vcpus": 20,
+      "memoryGiB": 160,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E20ads_v6",
+      "vcpus": 20,
+      "memoryGiB": 160,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E20as_v4",
+      "vcpus": 20,
+      "memoryGiB": 160,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E20as_v5",
+      "vcpus": 20,
+      "memoryGiB": 160,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E20as_v6",
+      "vcpus": 20,
+      "memoryGiB": 160,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E20ds_v5",
+      "vcpus": 20,
+      "memoryGiB": 160,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E20ds_v6",
+      "vcpus": 20,
+      "memoryGiB": 160,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E20s_v3",
+      "vcpus": 20,
+      "memoryGiB": 160,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E20s_v4",
+      "vcpus": 20,
+      "memoryGiB": 160,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E20s_v5",
+      "vcpus": 20,
+      "memoryGiB": 160,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E20s_v6",
+      "vcpus": 20,
+      "memoryGiB": 160,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E20s_v7",
+      "vcpus": 20,
+      "memoryGiB": 160,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E32ads_v5",
+      "vcpus": 32,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E32ads_v6",
+      "vcpus": 32,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E32ads_v7",
+      "vcpus": 32,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E32as_v4",
+      "vcpus": 32,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E32as_v5",
+      "vcpus": 32,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E32as_v6",
+      "vcpus": 32,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E32as_v7",
+      "vcpus": 32,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E32bds_v5",
+      "vcpus": 32,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E32bs_v5",
+      "vcpus": 32,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E32ds_v5",
+      "vcpus": 32,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E32ds_v6",
+      "vcpus": 32,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E32s_v3",
+      "vcpus": 32,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E32s_v4",
+      "vcpus": 32,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E32s_v5",
+      "vcpus": 32,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E32s_v6",
+      "vcpus": 32,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E32s_v7",
+      "vcpus": 32,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E48ads_v5",
+      "vcpus": 48,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E48ads_v6",
+      "vcpus": 48,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E48ads_v7",
+      "vcpus": 48,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E48as_v4",
+      "vcpus": 48,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E48as_v5",
+      "vcpus": 48,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E48as_v6",
+      "vcpus": 48,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E48as_v7",
+      "vcpus": 48,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E48bds_v5",
+      "vcpus": 48,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E48bs_v5",
+      "vcpus": 48,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E48ds_v5",
+      "vcpus": 48,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E48ds_v6",
+      "vcpus": 48,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E48s_v3",
+      "vcpus": 48,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E48s_v4",
+      "vcpus": 48,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E48s_v5",
+      "vcpus": 48,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E48s_v6",
+      "vcpus": 48,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E48s_v7",
+      "vcpus": 48,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E4ads_v5",
+      "vcpus": 4,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E4ads_v6",
+      "vcpus": 4,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E4ads_v7",
+      "vcpus": 4,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E4as_v4",
+      "vcpus": 4,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E4as_v5",
+      "vcpus": 4,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E4as_v6",
+      "vcpus": 4,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E4as_v7",
+      "vcpus": 4,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E4bds_v5",
+      "vcpus": 4,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E4bs_v5",
+      "vcpus": 4,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E4ds_v5",
+      "vcpus": 4,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E4ds_v6",
+      "vcpus": 4,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E4s_v3",
+      "vcpus": 4,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E4s_v4",
+      "vcpus": 4,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E4s_v5",
+      "vcpus": 4,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E4s_v6",
+      "vcpus": 4,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E4s_v7",
+      "vcpus": 4,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E64ads_v5",
+      "vcpus": 64,
+      "memoryGiB": 512,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E64ads_v6",
+      "vcpus": 64,
+      "memoryGiB": 512,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E64ads_v7",
+      "vcpus": 64,
+      "memoryGiB": 512,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E64as_v4",
+      "vcpus": 64,
+      "memoryGiB": 512,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E64as_v5",
+      "vcpus": 64,
+      "memoryGiB": 512,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E64as_v6",
+      "vcpus": 64,
+      "memoryGiB": 512,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E64as_v7",
+      "vcpus": 64,
+      "memoryGiB": 512,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E64bds_v5",
+      "vcpus": 64,
+      "memoryGiB": 512,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E64bs_v5",
+      "vcpus": 64,
+      "memoryGiB": 512,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E64ds_v5",
+      "vcpus": 64,
+      "memoryGiB": 512,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E64ds_v6",
+      "vcpus": 64,
+      "memoryGiB": 512,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E64is_v3",
+      "vcpus": 64,
+      "memoryGiB": 432,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E64s_v3",
+      "vcpus": 64,
+      "memoryGiB": 432,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E64s_v4",
+      "vcpus": 64,
+      "memoryGiB": 504,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E64s_v5",
+      "vcpus": 64,
+      "memoryGiB": 512,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E64s_v6",
+      "vcpus": 64,
+      "memoryGiB": 512,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E64s_v7",
+      "vcpus": 64,
+      "memoryGiB": 512,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E80ids_v4",
+      "vcpus": 80,
+      "memoryGiB": 504,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E80is_v4",
+      "vcpus": 80,
+      "memoryGiB": 504,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E8ads_v5",
+      "vcpus": 8,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E8ads_v6",
+      "vcpus": 8,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E8ads_v7",
+      "vcpus": 8,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E8as_v4",
+      "vcpus": 8,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E8as_v5",
+      "vcpus": 8,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E8as_v6",
+      "vcpus": 8,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E8as_v7",
+      "vcpus": 8,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E8bds_v5",
+      "vcpus": 8,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E8bs_v5",
+      "vcpus": 8,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E8ds_v5",
+      "vcpus": 8,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E8ds_v6",
+      "vcpus": 8,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E8s_v3",
+      "vcpus": 8,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E8s_v4",
+      "vcpus": 8,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E8s_v5",
+      "vcpus": 8,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E8s_v6",
+      "vcpus": 8,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E8s_v7",
+      "vcpus": 8,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E96ads_v5",
+      "vcpus": 96,
+      "memoryGiB": 672,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E96ads_v6",
+      "vcpus": 96,
+      "memoryGiB": 672,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E96ads_v7",
+      "vcpus": 96,
+      "memoryGiB": 672,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E96as_v4",
+      "vcpus": 96,
+      "memoryGiB": 672,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E96as_v5",
+      "vcpus": 96,
+      "memoryGiB": 672,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E96as_v6",
+      "vcpus": 96,
+      "memoryGiB": 672,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E96as_v7",
+      "vcpus": 96,
+      "memoryGiB": 672,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E96bds_v5",
+      "vcpus": 96,
+      "memoryGiB": 672,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E96bs_v5",
+      "vcpus": 96,
+      "memoryGiB": 672,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E96ds_v5",
+      "vcpus": 96,
+      "memoryGiB": 672,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E96ds_v6",
+      "vcpus": 96,
+      "memoryGiB": 672,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E96s_v5",
+      "vcpus": 96,
+      "memoryGiB": 672,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_E96s_v6",
+      "vcpus": 96,
+      "memoryGiB": 768,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_E96s_v7",
+      "vcpus": 96,
+      "memoryGiB": 672,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F16ads_v7",
+      "vcpus": 16,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F16alds_v7",
+      "vcpus": 16,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F16als_v6",
+      "vcpus": 16,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F16als_v7",
+      "vcpus": 16,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F16amds_v7",
+      "vcpus": 16,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F16ams_v6",
+      "vcpus": 16,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F16ams_v7",
+      "vcpus": 16,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F16as_v6",
+      "vcpus": 16,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F16as_v7",
+      "vcpus": 16,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F16s_v2",
+      "vcpus": 16,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F32ads_v7",
+      "vcpus": 32,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F32alds_v7",
+      "vcpus": 32,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F32als_v6",
+      "vcpus": 32,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F32als_v7",
+      "vcpus": 32,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F32amds_v7",
+      "vcpus": 32,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F32ams_v6",
+      "vcpus": 32,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F32ams_v7",
+      "vcpus": 32,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F32as_v6",
+      "vcpus": 32,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F32as_v7",
+      "vcpus": 32,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F32s_v2",
+      "vcpus": 32,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F48ads_v7",
+      "vcpus": 48,
+      "memoryGiB": 96,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F48alds_v7",
+      "vcpus": 48,
+      "memoryGiB": 96,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F48als_v6",
+      "vcpus": 48,
+      "memoryGiB": 96,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F48als_v7",
+      "vcpus": 48,
+      "memoryGiB": 96,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F48amds_v7",
+      "vcpus": 48,
+      "memoryGiB": 96,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F48ams_v6",
+      "vcpus": 48,
+      "memoryGiB": 96,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F48ams_v7",
+      "vcpus": 48,
+      "memoryGiB": 96,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F48as_v6",
+      "vcpus": 48,
+      "memoryGiB": 96,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F48as_v7",
+      "vcpus": 48,
+      "memoryGiB": 96,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F4ads_v7",
+      "vcpus": 4,
+      "memoryGiB": 8,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F4alds_v7",
+      "vcpus": 4,
+      "memoryGiB": 8,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F4als_v6",
+      "vcpus": 4,
+      "memoryGiB": 8,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F4als_v7",
+      "vcpus": 4,
+      "memoryGiB": 8,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F4amds_v7",
+      "vcpus": 4,
+      "memoryGiB": 8,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F4ams_v6",
+      "vcpus": 4,
+      "memoryGiB": 8,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F4ams_v7",
+      "vcpus": 4,
+      "memoryGiB": 8,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F4as_v6",
+      "vcpus": 4,
+      "memoryGiB": 8,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F4as_v7",
+      "vcpus": 4,
+      "memoryGiB": 8,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F4s_v2",
+      "vcpus": 4,
+      "memoryGiB": 8,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F64ads_v7",
+      "vcpus": 64,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F64alds_v7",
+      "vcpus": 64,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F64als_v6",
+      "vcpus": 64,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F64als_v7",
+      "vcpus": 64,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F64amds_v7",
+      "vcpus": 64,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F64ams_v6",
+      "vcpus": 64,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F64ams_v7",
+      "vcpus": 64,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F64as_v6",
+      "vcpus": 64,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F64as_v7",
+      "vcpus": 64,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F72s_v2",
+      "vcpus": 72,
+      "memoryGiB": 144,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_F8ads_v7",
+      "vcpus": 8,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F8alds_v7",
+      "vcpus": 8,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F8als_v6",
+      "vcpus": 8,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F8als_v7",
+      "vcpus": 8,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F8amds_v7",
+      "vcpus": 8,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F8ams_v6",
+      "vcpus": 8,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F8ams_v7",
+      "vcpus": 8,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F8as_v6",
+      "vcpus": 8,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F8as_v7",
+      "vcpus": 8,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_F8s_v2",
+      "vcpus": 8,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_FX16mds_v2",
+      "vcpus": 16,
+      "memoryGiB": 336,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_FX16ms_v2",
+      "vcpus": 16,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_FX32mds_v2",
+      "vcpus": 32,
+      "memoryGiB": 672,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_FX32ms_v2",
+      "vcpus": 32,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_FX48mds",
+      "vcpus": 48,
+      "memoryGiB": 1008,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_FX48mds_v2",
+      "vcpus": 48,
+      "memoryGiB": 1008,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_FX48ms_v2",
+      "vcpus": 48,
+      "memoryGiB": 96,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_FX4mds",
+      "vcpus": 4,
+      "memoryGiB": 84,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_FX4mds_v2",
+      "vcpus": 4,
+      "memoryGiB": 84,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_FX4ms_v2",
+      "vcpus": 4,
+      "memoryGiB": 8,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_FX64mds_v2",
+      "vcpus": 64,
+      "memoryGiB": 1344,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_FX64ms_v2",
+      "vcpus": 64,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_FX8mds_v2",
+      "vcpus": 8,
+      "memoryGiB": 164,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_FX8ms_v2",
+      "vcpus": 8,
+      "memoryGiB": 16,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_L16as_v3",
+      "vcpus": 16,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_L16s",
+      "vcpus": 16,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_L16s_v2",
+      "vcpus": 16,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_L16s_v3",
+      "vcpus": 16,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_L16s_v4",
+      "vcpus": 16,
+      "memoryGiB": 128,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_L32as_v3",
+      "vcpus": 32,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_L32s",
+      "vcpus": 32,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_L32s_v2",
+      "vcpus": 32,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_L32s_v3",
+      "vcpus": 32,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_L32s_v4",
+      "vcpus": 32,
+      "memoryGiB": 256,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_L48as_v3",
+      "vcpus": 48,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_L48s_v2",
+      "vcpus": 48,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_L48s_v3",
+      "vcpus": 48,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_L48s_v4",
+      "vcpus": 48,
+      "memoryGiB": 384,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_L4s",
+      "vcpus": 4,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_L4s_v4",
+      "vcpus": 4,
+      "memoryGiB": 32,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_L64as_v3",
+      "vcpus": 64,
+      "memoryGiB": 512,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_L64s_v2",
+      "vcpus": 64,
+      "memoryGiB": 512,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_L64s_v3",
+      "vcpus": 64,
+      "memoryGiB": 512,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_L64s_v4",
+      "vcpus": 64,
+      "memoryGiB": 512,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_L80as_v3",
+      "vcpus": 80,
+      "memoryGiB": 640,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_L80s_v3",
+      "vcpus": 80,
+      "memoryGiB": 640,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_L80s_v4",
+      "vcpus": 80,
+      "memoryGiB": 640,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_L8as_v3",
+      "vcpus": 8,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_L8s",
+      "vcpus": 8,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_L8s_v2",
+      "vcpus": 8,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_L8s_v3",
+      "vcpus": 8,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_L8s_v4",
+      "vcpus": 8,
+      "memoryGiB": 64,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_L96s_v4",
+      "vcpus": 96,
+      "memoryGiB": 768,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_M128ms",
+      "vcpus": 128,
+      "memoryGiB": 3892,
+      "worker": true,
+      "controlPlane": true
+    },
+    {
+      "name": "Standard_NC16as_T4_v3",
+      "vcpus": 16,
+      "memoryGiB": 110,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_NC24ads_A100_v4",
+      "vcpus": 24,
+      "memoryGiB": 220,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_NC40ads_H100_v5",
+      "vcpus": 40,
+      "memoryGiB": 320,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_NC48ads_A100_v4",
+      "vcpus": 48,
+      "memoryGiB": 440,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_NC4as_T4_v3",
+      "vcpus": 4,
+      "memoryGiB": 28,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_NC64as_T4_v3",
+      "vcpus": 64,
+      "memoryGiB": 440,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_NC80adis_H100_v5",
+      "vcpus": 80,
+      "memoryGiB": 640,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_NC8as_T4_v3",
+      "vcpus": 8,
+      "memoryGiB": 56,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_NC96ads_A100_v4",
+      "vcpus": 96,
+      "memoryGiB": 880,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_NCC40ads_H100_v5",
+      "vcpus": 40,
+      "memoryGiB": 320,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_ND96amsr_A100_v4",
+      "vcpus": 96,
+      "memoryGiB": 1924,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_ND96asr_v4",
+      "vcpus": 96,
+      "memoryGiB": 900,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_ND96isr_H100_v5",
+      "vcpus": 96,
+      "memoryGiB": 1900,
+      "worker": true,
+      "controlPlane": false
+    },
+    {
+      "name": "Standard_ND96isr_H200_v5",
+      "vcpus": 96,
+      "memoryGiB": 1850,
+      "worker": true,
+      "controlPlane": false
+    }
+  ]
+}
