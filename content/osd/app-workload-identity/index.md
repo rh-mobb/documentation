@@ -71,10 +71,13 @@ export CLUSTER_NAME="my-cluster"
 export GCP_REGION="us-east1"
 export NAMESPACE="cloudsql-demo"
 export K8S_SA_NAME="cloudsql-app"
-export GCP_SA_NAME="osd-cloudsql-app"
+export GCP_SA_NAME="${CLUSTER_NAME}-sql-app"
 export SQL_INSTANCE="${CLUSTER_NAME}-pg"
 export DB_NAME="appdb"
 ```
+{{% alert state="warning" %}}
+GCP service-account (GCP_SA_NAME) has 30 character limit. 
+{{% /alert %}}
 
 Discover the cluster's WIF configuration from OCM:
 
