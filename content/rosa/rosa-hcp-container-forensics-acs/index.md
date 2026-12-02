@@ -567,6 +567,9 @@ Start a privileged **collector pod** pinned to the node. It's equivalent to `oc 
 
 ```bash
 collector_up(){ local node=$1 name=fc-$(echo ${1%%.*} | tr -d .)
+# Reuse a running collector; replace one that has exited after its 4-hour sleep
+oc get pod $name -n forensics-tools -o jsonpath='{.status.phase}' 2>/dev/null | grep -qx Running \
+  || oc delete pod $name -n forensics-tools --ignore-not-found >/dev/null
 cat <<EOF | oc apply -f - >/dev/null
 apiVersion: v1
 kind: Pod
@@ -706,6 +709,7 @@ File Activity Monitoring reported the implant creation, its permission change an
 **Node file activity** is reported only for changes made by **host processes**, not by pods. To simulate an administrator's SSH session, run a transient systemd unit on the node:
 
 ```bash
+C=$(collector_up $NODE)   # recreates the collector if it has exited
 hostx $C 'systemd-run --wait --quiet sh -c "echo v1 > /etc/ft-canary.conf"'
 sleep 60   # let the FAM host scan (every 30 s) pick up the inode
 hostx $C 'systemd-run --wait --quiet sh -c "echo v2 >> /etc/ft-canary.conf; rm -f /etc/ft-canary.conf"'
@@ -750,6 +754,7 @@ oc label node $NODE forensics/hold=true
 ### 6.3 Capture volatile state before isolating
 
 ```bash
+C=$(collector_up $NODE)   # recreates the collector if it has exited
 CID=$(oc get pod -n $NSV $POD -o jsonpath='{.status.containerStatuses[0].containerID}' | sed 's#cri-o://##')
 PID=$(hostx $C "crictl inspect $CID | jq -r .info.pid")
 hostx $C "crictl inspect $CID"        > evidence/crictl-inspect.json   # contains env-var secrets
