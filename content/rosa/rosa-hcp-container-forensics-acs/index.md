@@ -936,7 +936,8 @@ for f in evidence/*; do [ -f "$f" ] || continue
   aws s3 cp "$f" "s3://$BUCKET/$f" --metadata sha256=$h
 done
 # Then remove checkpoint archives from the node; they contain memory and secrets
-oc exec -n forensics-tools $C -- find /host/var/lib/kubelet/checkpoints -maxdepth 1 -type f -name 'checkpoint-*.tar' -delete
+C=$(collector_up $NODE)   # recreates the collector if it has exited
+oc exec -n forensics-tools $C -- find /host/var/lib/kubelet/checkpoints -maxdepth 1 -type f -name 'checkpoint-*.tar' -print -delete
 ```
 
 Attempting to delete a locked object version is refused with *"Access Denied because object protected by object lock"*.
