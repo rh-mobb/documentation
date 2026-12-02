@@ -789,7 +789,7 @@ oc label pod -n $NSV $POD quarantine=true app=victim-a-quarantined forensics/hol
 
 Changing the `app` label detaches the pod from its ReplicaSet, which starts a replacement. The app logged `c2 lost: timed out` within 25 seconds. **Kubelet liveness probes still pass under deny-all**: the quarantined pod ran for 30 minutes with 0 restarts. If an app's liveness check depends on a dependency that the isolation now blocks, checkpoint it first.
 
-> **Tip:** Once detached, the quarantined pod appears in RHACS as a separate bare-pod entity (for example `victim-a-67996bb77b-w76sf`) with an empty history. The attack's process history and Event Timeline stay with the **original Deployment** (`victim-a`). Look there under **Risk → victim-a → Process discovery**.
+> **Tip:** After isolation, RHACS lists two entries for this workload under **Risk**: the Deployment `victim-a`, and the quarantined pod as a separate entity named after the pod itself. Run `echo $POD` to see that name; it has a different suffix in every run (for example `victim-a-67996bb77b-w76sf`). The pod entity has an empty history. The attack's process history and Event Timeline stay with the Deployment, so open **Risk → victim-a → Process discovery**.
 
 ### 6.5 Checkpoint the container
 
