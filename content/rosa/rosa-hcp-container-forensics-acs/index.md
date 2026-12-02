@@ -286,6 +286,43 @@ podman build -t localhost/forensics-analysis:1 -f Containerfile.analysis .
 
 This guide used `checkpointctl` 1.7.0.
 
+### 1.8 Define the responder helper functions
+
+The rest of the guide uses three shell functions:
+
+* `collector_up <node>` starts a privileged **collector pod** pinned to the node and prints its name. It's equivalent to `oc debug node`, but reproducible, and it uses the cluster's own tools image (which includes `tcpdump`, `nsenter` and `strace`; `crictl` comes from the host). The pod exits after 4 hours; running `collector_up` again replaces it.
+* `hostx <pod> <command>` runs a command on the node through the collector pod.
+* `checkpoint <node> <namespace> <pod> <container>` calls the kubelet checkpoint API through the API server.
+
+```bash
+collector_up(){ local node=$1 name=fc-$(echo ${1%%.*} | tr -d .)
+# Reuse a running collector; replace one that has exited after its 4-hour sleep
+oc get pod $name -n forensics-tools -o jsonpath='{.status.phase}' 2>/dev/null | grep -qx Running \
+  || oc delete pod $name -n forensics-tools --ignore-not-found >/dev/null
+cat <<EOF | oc apply -f - >/dev/null
+apiVersion: v1
+kind: Pod
+metadata: {name: $name, namespace: forensics-tools}
+spec:
+  nodeName: $node
+  hostPID: true
+  hostNetwork: true
+  restartPolicy: Never
+  tolerations: [{operator: Exists}]
+  containers:
+  - name: c
+    image: $TOOLS_IMG
+    command: ["sleep", "14400"]
+    securityContext: {privileged: true, runAsUser: 0}
+    volumeMounts: [{name: host, mountPath: /host}]
+  volumes: [{name: host, hostPath: {path: /}}]
+EOF
+oc wait --for=condition=Ready pod/$name -n forensics-tools --timeout=180s >/dev/null && echo $name; }
+hostx(){ local p=$1; shift; oc exec -n forensics-tools $p -- chroot /host sh -c "$*"; }
+checkpoint(){ curl -sk -X POST -H "Authorization: Bearer $(oc whoami -t)" \
+  "$API/api/v1/nodes/$1/proxy/checkpoint/$2/$3/$4?timeout=600" -w '\nHTTP %{http_code} %{time_total}s\n'; }
+```
+
 ## 2. Deploy the test workloads
 
 The test uses these workloads:
@@ -563,36 +600,7 @@ acs "https://$CENTRAL/v1/processbaselines/key?key.deploymentId=$DID&key.containe
 
 While you wait, check that checkpointing works and see what it costs. The commands below don't run anything inside the containers, so they don't affect the baselines.
 
-Start a privileged **collector pod** pinned to the node. It's equivalent to `oc debug node`, but reproducible, and it uses the cluster's own tools image (which includes `tcpdump`, `nsenter` and `strace`; `crictl` comes from the host):
-
 ```bash
-collector_up(){ local node=$1 name=fc-$(echo ${1%%.*} | tr -d .)
-# Reuse a running collector; replace one that has exited after its 4-hour sleep
-oc get pod $name -n forensics-tools -o jsonpath='{.status.phase}' 2>/dev/null | grep -qx Running \
-  || oc delete pod $name -n forensics-tools --ignore-not-found >/dev/null
-cat <<EOF | oc apply -f - >/dev/null
-apiVersion: v1
-kind: Pod
-metadata: {name: $name, namespace: forensics-tools}
-spec:
-  nodeName: $node
-  hostPID: true
-  hostNetwork: true
-  restartPolicy: Never
-  tolerations: [{operator: Exists}]
-  containers:
-  - name: c
-    image: $TOOLS_IMG
-    command: ["sleep", "14400"]
-    securityContext: {privileged: true, runAsUser: 0}
-    volumeMounts: [{name: host, mountPath: /host}]
-  volumes: [{name: host, hostPath: {path: /}}]
-EOF
-oc wait --for=condition=Ready pod/$name -n forensics-tools --timeout=180s >/dev/null && echo $name; }
-hostx(){ local p=$1; shift; oc exec -n forensics-tools $p -- chroot /host sh -c "$*"; }
-checkpoint(){ curl -sk -X POST -H "Authorization: Bearer $(oc whoami -t)" \
-  "$API/api/v1/nodes/$1/proxy/checkpoint/$2/$3/$4?timeout=600" -w '\nHTTP %{http_code} %{time_total}s\n'; }
-
 POD=$(oc get pod -n $NSV -l app=victim-f -o jsonpath='{.items[0].metadata.name}')
 NODE=$(oc get pod -n $NSV $POD -o jsonpath='{.spec.nodeName}')
 checkpoint $NODE $NSV $POD app
