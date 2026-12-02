@@ -859,6 +859,7 @@ kind: VolumeSnapshot
 metadata: {name: victim-d-data-forensic, namespace: forensics-victim}
 spec: {volumeSnapshotClassName: csi-aws-vsc, source: {persistentVolumeClaimName: victim-d-data}}
 EOF
+oc wait --for=jsonpath='{.status.readyToUse}'=true volumesnapshot/victim-d-data-forensic -n $NSV --timeout=10m
 SNAPH=$(oc get volumesnapshotcontent $(oc get volumesnapshot victim-d-data-forensic -n $NSV -o jsonpath='{.status.boundVolumeSnapshotContentName}') -o jsonpath='{.status.snapshotHandle}')
 ```
 
@@ -870,7 +871,8 @@ apiVersion: v1
 kind: Namespace
 metadata:
   name: forensics-analysis
-  labels: {security.openshift.io/scc.podSecurityLabelSync: "false", pod-security.kubernetes.io/enforce: privileged}
+  labels: {security.openshift.io/scc.podSecurityLabelSync: "false", pod-security.kubernetes.io/enforce: privileged,
+           pod-security.kubernetes.io/warn: privileged, pod-security.kubernetes.io/audit: privileged}
 ---
 apiVersion: snapshot.storage.k8s.io/v1
 kind: VolumeSnapshotContent
