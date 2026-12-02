@@ -600,6 +600,8 @@ acs "https://$CENTRAL/v1/processbaselines/key?key.deploymentId=$DID&key.containe
   | jq '{elements: [.elements[].element.processName], userLockedTimestamp}'
 ```
 
+> **Note:** The 1-hour wait is only needed because this test installs RHACS and deploys the workloads just before the attack. In production, enable baseline auto-lock when you set up RHACS (`autoLock` is `Disabled` by default), so established workloads already have locked baselines when an incident starts. Enabling it later doesn't lock baselines that already finished their observation period; lock those in **Risk → Process discovery**. A workload deployed less than an hour before an attack is still being observed and isn't covered yet.
+
 ## 3. Optional: test checkpointing before the incident
 
 While you wait, check that checkpointing works and see what it costs. The commands below don't run anything inside the containers, so they don't affect the baselines.
