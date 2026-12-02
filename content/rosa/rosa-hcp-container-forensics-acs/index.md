@@ -9,7 +9,11 @@ authors:
 validated_version: "4.22"
 ---
 
-This guide walks through a complete container security incident on Red Hat OpenShift Service on AWS (ROSA) with hosted control planes (HCP): detection with Red Hat Advanced Cluster Security (RHACS), followed by forensic response. You will:
+This guide walks through a complete container security incident on Red Hat OpenShift Service on AWS (ROSA) with hosted control planes (HCP): detection with Red Hat Advanced Cluster Security (RHACS), followed by forensic response.
+
+The response is built around the **kubelet checkpoint API** ([forensic container checkpointing](https://kubernetes.io/docs/reference/node/kubelet-checkpoint-api/)). It uses CRIU to copy a running container's state into an archive on the node: memory, process tree, open files and sockets, environment, and file changes. The container keeps running and isn't told. You can then analyse the compromised workload offline without alerting the attacker or losing the in-memory evidence that deleting or restarting the pod would destroy.
+
+You will:
 
 1. Prepare a cluster for forensics: control-plane log forwarding, an evidence bucket, a responder role, and RHACS 5.0 with File Activity Monitoring.
 2. Deploy test workloads and simulate a compromise: exec, dropped binaries, an in-memory payload, service account and AWS token theft, a Java RCE, and a PVC write.
@@ -19,7 +23,7 @@ This guide walks through a complete container security incident on Red Hat OpenS
 
 Everything here was run end to end on ROSA HCP **4.22.19** with RHACS **5.0.0**. The [findings](#findings) section summarises what worked and what didn't.
 
-> **Note:** The kubelet checkpoint API is documented as generally available in OpenShift 4.17 and later ([Red Hat KB 7008477](https://access.redhat.com/solutions/7008477)). It isn't described in the ROSA documentation. It worked on ROSA HCP 4.22 in this test, but confirm supportability with Red Hat before you rely on it in production incident response.
+> **Note:** The kubelet checkpoint API is beta in Kubernetes (enabled by default since 1.30, and still beta in Kubernetes 1.35, which OpenShift 4.22 uses). Red Hat documents it as generally available in OpenShift 4.17 and later ([Red Hat KB 7008477](https://access.redhat.com/solutions/7008477)). It isn't described in the ROSA documentation. It worked on ROSA HCP 4.22 in this test, but confirm supportability with Red Hat before you rely on it in production incident response. The API only creates checkpoints. Restoring them, and checkpointing a whole pod (planned upstream for Kubernetes 1.38), are out of scope.
 
 ## Prerequisites
 
