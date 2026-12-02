@@ -945,22 +945,27 @@ Attempting to delete a locked object version is refused with *"Access Denied bec
 ## 7. Investigate with the audit log and CloudTrail
 
 ```bash
-LG=ctllogfwd-$CLUSTER
+# Query the forwarded audit log; print one compact line per event
+audit(){ aws logs filter-log-events --log-group-name ctllogfwd-$CLUSTER --filter-pattern "$1" \
+  --query 'events[].message' --output json | jq -r '.[]' | jq -c "$2"; }
 # Every use of the stolen service account token
-aws logs filter-log-events --log-group-name $LG --filter-pattern \
-  '{ $.user.username = "system:serviceaccount:forensics-victim:victim-sa" && $.objectRef.resource = "secrets" }' \
-  --query 'events[].message' --output json | jq -r '.[]' | jq -c \
+audit '{ $.user.username = "system:serviceaccount:forensics-victim:victim-sa" && $.objectRef.resource = "secrets" }' \
   '{ts: .requestReceivedTimestamp, verb, code: .responseStatus.code, ua: .userAgent, src: .sourceIPs,
     jti: .user.extra["authentication.kubernetes.io/credential-id"], pod: .user.extra["authentication.kubernetes.io/pod-name"],
     stale: .annotations["authentication.k8s.io/stale-token"]}'
-# Exec requests, including the command in requestURI
-aws logs filter-log-events --log-group-name $LG --filter-pattern '{ $.objectRef.subresource = "exec" && $.objectRef.namespace = "forensics-victim" }'
+# Exec requests; the command is URL-encoded in uri
+audit '{ $.objectRef.subresource = "exec" && $.objectRef.namespace = "forensics-victim" && $.stage = "ResponseComplete" }' \
+  '{ts: .requestReceivedTimestamp, user: .user.username, pod: .objectRef.name, uri: .requestURI}'
 # Responder checkpoint calls
-aws logs filter-log-events --log-group-name $LG --filter-pattern '{ $.objectRef.resource = "nodes" && $.objectRef.subresource = "proxy" }'
+audit '{ $.objectRef.resource = "nodes" && $.objectRef.subresource = "proxy" && $.stage = "ResponseComplete" }' \
+  'select(.requestURI | contains("/checkpoint/")) | {ts: .requestReceivedTimestamp, user: .user.username, code: .responseStatus.code, uri: .requestURI}'
 # Who deleted a pod
-aws logs filter-log-events --log-group-name $LG --filter-pattern '{ $.objectRef.name = "<pod>" && $.verb = "delete" }'
+audit '{ $.objectRef.name = "<pod>" && $.verb = "delete" && $.stage = "ResponseComplete" }' \
+  '{ts: .requestReceivedTimestamp, user: .user.username, code: .responseStatus.code}'
 # AWS role misuse
-aws cloudtrail lookup-events --lookup-attributes AttributeKey=ResourceName,AttributeValue=arn:aws:iam::${ACCOUNT}:role/${VICTIM_ROLE}
+aws cloudtrail lookup-events --lookup-attributes AttributeKey=ResourceName,AttributeValue=arn:aws:iam::${ACCOUNT}:role/${VICTIM_ROLE} \
+  --query 'Events[].CloudTrailEvent' --output json | jq -r '.[]' | jq -c \
+  '{time: .eventTime, event: .eventName, src: .sourceIPAddress, ua: .userAgent[:30], err: .errorCode}'
 ```
 
 What the logs showed:
