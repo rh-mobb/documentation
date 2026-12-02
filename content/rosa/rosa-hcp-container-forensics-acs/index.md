@@ -768,7 +768,7 @@ PID=$(hostx $C "crictl inspect $CID | jq -r .info.pid")
 hostx $C "crictl inspect $CID"        > evidence/crictl-inspect.json   # contains env-var secrets
 hostx $C "pstree -aplnt $PID"         > evidence/pstree.txt
 hostx $C "nsenter -t $PID -n ss -tanpie" > evidence/sockets.txt
-oc exec -n forensics-tools $C -- sh -c "nsenter -t $PID -n timeout 20 tcpdump -i any -nn -w -" > evidence/pre-isolation.pcap
+oc exec -n forensics-tools $C -- sh -c "nsenter -t $PID -n timeout --preserve-status 20 tcpdump -i any -nn -w -" > evidence/pre-isolation.pcap
 ```
 
 `pstree` showed the attacker's process (`python -c … rot13 …`) as a child of the app. `ss` showed `ESTAB … -> <c2-service-ip>:4444 users:(("python",…))`.
