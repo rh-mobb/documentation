@@ -1037,35 +1037,77 @@ Merged into one UTC timeline, these sources reproduced every attack and response
 
 ## 8. RHACS enforcement and the responder
 
-These checks show what RHACS enforcement does to an investigation.
+Sections 1 to 7 use inform-only policies on purpose: RHACS detects and alerts, and you respond without destroying evidence. This section turns enforcement on to show what it does to an investigation. Strong enforcement can stop an attack, but it can also be switched off, block your own responders, or destroy the evidence you need, so decide your enforcement settings before an incident. Run this section after you've collected the evidence.
 
-**Inline blocking works on HCP.** A runtime policy on `Kubernetes Resource = PODS_EXEC` with `FAIL_KUBE_REQUEST_ENFORCEMENT` blocks `oc exec`:
+### 8.1 Block exec inline
+
+A runtime policy on `Kubernetes Resource = PODS_EXEC` with `FAIL_KUBE_REQUEST_ENFORCEMENT` blocks `oc exec` at the API server, and RHACS records each blocked request as an **Attempted** violation. Create the policy, scoped to the victim namespace:
+
+```bash
+POLICY_ID=$(jq -n '{name:"FG: block exec in forensics-victim", description:"forensics guide", rationale:"forensics guide", remediation:"n/a",
+  categories:["Anomalous Activity"], lifecycleStages:["RUNTIME"], eventSource:"DEPLOYMENT_EVENT", severity:"HIGH_SEVERITY",
+  scope:[{namespace:"forensics-victim"}],
+  policySections:[{sectionName:"rule", policyGroups:[{fieldName:"Kubernetes Resource", values:[{value:"PODS_EXEC"}]}]}],
+  enforcementActions:["FAIL_KUBE_REQUEST_ENFORCEMENT"], disabled:false}' \
+  | acs -X POST "https://$CENTRAL/v1/policies?enableStrictValidation=true" -H 'Content-Type: application/json' -d @- | jq -r '.id // .message')
+echo $POLICY_ID
+```
+
+Wait about 30 seconds for the policy to reach the admission controller, then try an exec:
+
+```bash
+oc exec -n $NSV deploy/victim-b -- id
+```
 
 ```
-Error from server (Failed currently enforced policies from RHACS): admission webhook "k8sevents.stackrox.io" denied the request
+Error from server (Failed currently enforced policies from RHACS): admission webhook "k8sevents.stackrox.io" denied the request:
+The attempted operation violated one or more enforced policies, described below:
+
+Policy: FG: block exec in forensics-victim
+...
+```
+
+The message also lists the built-in **Kubernetes Actions: Exec into Pod** policy. It matched the same request but only alerts. Open the violation under **Violations → User Workloads**, or print a direct link:
+
+```bash
+acs "https://$CENTRAL/v1/alerts?query=Violation%20State%3AAttempted" \
+  | jq -r --arg c "$CENTRAL" '.alerts[] | "\(.policy.name) | \(.deployment.name) | https://\($c)/main/violations/\(.id)"'
 ```
 
 ![Blocked exec, under Violations → Attempted](images/blocked-exec-inline.png)
 
-**Enforcement fails open.** The admission webhooks use `failurePolicy: Ignore` (12 s timeout). With `admission-control` scaled to 0 replicas, exec was allowed, the operator didn't restore the replicas within a minute, and Central still reported `overallHealthStatus: HEALTHY`. Alert on changes to `deployments/scale` in the `stackrox` namespace.
+The policy blocks every `oc exec` into the namespace, including your own, so remove it after the test:
 
-**Enforced policies can block your own forensic tools.** With an exec/attach policy and a deploy-time privileged-container policy enforced in the forensics namespace, `oc debug node` and `oc exec` into the collector pod were both denied:
+```bash
+acs -X DELETE "https://$CENTRAL/v1/policies/$POLICY_ID"
+```
+
+### 8.2 Other enforcement results
+
+The remaining checks were one-off tests that disrupt the cluster, so they aren't scripted here.
+
+| Check | Result | What to do |
+|---|---|---|
+| **Enforcement fails open** | The admission webhooks use `failurePolicy: Ignore` (12 s timeout). With `admission-control` scaled to 0 replicas, exec was allowed, the operator didn't restore the replicas within a minute, and Central still reported `HEALTHY`. | Alert on changes to `deployments/scale` in the `stackrox` namespace. |
+| **Enforcement can block responders** | With an exec/attach policy and a deploy-time privileged-container policy enforced in the forensics namespace, `oc debug node` and `oc exec` into the collector pod were both denied. The checkpoint call (`nodes/proxy`) is never intercepted. | Exclude the forensics namespace from these policies, or keep pre-built collector manifests with the `admission.stackrox.io/break-glass` annotation. It bypasses deploy-time enforcement and is logged, but `oc debug` can't add it. |
+| **Kill-pod destroys evidence** | With `KILL_POD_ENFORCEMENT` on unexpected processes, the attacker's exec was killed (exit 137) within about 1 second. The pod was deleted and replaced, and its writable layer disappeared from the node, so a checkpoint was impossible. Only the RHACS alert remains, under **Resolved**. | For workloads you might need to investigate, isolate and checkpoint them (steps 6.4 and 6.5) instead of killing the pod. |
+| **Network-flow policies don't enforce** | RHACS accepted `KILL_POD_ENFORCEMENT` on an "Unexpected Network Flow Detected" policy and raised the alert, but didn't kill the pod. External peers appear only as **External Entities**. | Block traffic with NetworkPolicies, and treat these policies as alerts only. |
+
+> **Note:** Deploy-time blocking needs the `SCALE_TO_ZERO_ENFORCEMENT` and `UNSATISFIABLE_NODE_CONSTRAINT_ENFORCEMENT` actions, which are what the UI sets. Policy scope labels match **Deployment** labels, not pod-template labels.
+
+**Responder blocked by a deploy-time policy:**
 
 ![oc debug node blocked by a privileged-pod policy](images/responder-debug-pod-blocked.png)
 
 ![The deploy-time policy that blocked it](images/responder-debug-pod-blocked-policy.png)
 
-The checkpoint call (`nodes/proxy`) is never intercepted. The `admission.stackrox.io/break-glass` annotation bypasses deploy-time enforcement and is logged, but `oc debug` can't add annotations. Exclude your forensics namespace from these policies, or keep pre-built, annotated collector manifests.
-
-> **Note:** Deploy-time blocking needs the `SCALE_TO_ZERO_ENFORCEMENT` and `UNSATISFIABLE_NODE_CONSTRAINT_ENFORCEMENT` actions, which are what the UI sets. Policy scope labels match **Deployment** labels, not pod-template labels.
-
-**Kill-pod destroys the evidence.** With `KILL_POD_ENFORCEMENT` on unexpected processes, the attacker's exec was killed (exit 137) within about 1 second. The pod was deleted and replaced, and its writable layer disappeared from the node, so a checkpoint was impossible. Only the RHACS alert remains, now under **Resolved**:
+**Kill-pod:**
 
 ![Kill-pod alert: process events survive, the container does not](images/kill-pod-record.png)
 
 ![Enforcement tab: "Kill Pod" applied](images/kill-pod-enforcement.png)
 
-**Network-flow policies don't enforce.** RHACS accepted `KILL_POD_ENFORCEMENT` on an "Unexpected Network Flow Detected" policy and raised the alert, but didn't kill the pod. External peers appear only as **External Entities**:
+**Network flows:**
 
 ![Unexpected network flows](images/unexpected-network-flow.png)
 
