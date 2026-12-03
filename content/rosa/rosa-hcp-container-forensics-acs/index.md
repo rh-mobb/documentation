@@ -749,7 +749,7 @@ hostx $C 'systemd-run --wait --quiet sh -c "echo v2 >> /etc/ft-canary.conf; rm -
 
 The alert appears under **Violations → Nodes**:
 
-![Node file activity](images/fam-node.png)
+![Node file activity under Violations → Nodes](images/fam-node.png)
 
 > **Important:** The same edits made from a privileged pod with `chroot /host` were **not** reported as node events. RHACS attributes them to the pod, so cover privileged pods with deployment-source file policies or process detection.
 
