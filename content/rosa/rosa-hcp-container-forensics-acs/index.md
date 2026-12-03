@@ -29,20 +29,23 @@ Everything here was run end to end on ROSA HCP **4.22.19** with RHACS **5.0.0**.
 
 * A ROSA HCP **4.22** cluster (this guide used a public cluster in a BYO VPC across 3 AZs, STS with managed OIDC, and 3 × m5.xlarge workers). See [Creating a ROSA with HCP cluster](https://docs.redhat.com/en/documentation/red_hat_openshift_service_on_aws/4/html/install_clusters/index).
 * A user with `cluster-admin`
-* CLIs: `rosa`, `oc` (4.22), `aws`, `jq`, `podman`, `skopeo`
+* CLIs: `rosa`, `oc` (4.22), `aws`, `jq`, `podman`, `skopeo`, `curl`, `python3`, `uuidgen`
 * AWS permissions to create IAM roles, CloudWatch log groups, S3 buckets and EBS snapshots
 * About 4 hours. A 1-hour wait for RHACS process baselines is built in.
+
+The commands use Bash. Run the whole guide in one shell session: later steps reuse the variables, functions and files created by earlier ones.
 
 ## Set environment variables
 
 ```bash
-export CLUSTER=<your-cluster-name>
+export CLUSTER="<your-cluster-name>"
 export REGION=$(rosa describe cluster -c $CLUSTER -o json | jq -r .region.id)
+export AWS_REGION=$REGION   # every aws and rosa command below must target the cluster's region
 export ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 export OIDC=$(oc get authentication cluster -o jsonpath='{.spec.serviceAccountIssuer}' | sed 's|https://||')
 export API=$(oc whoami --show-server)
-export SUBNET_A=<private subnet ID in the first AZ>
-export SUBNET_B=<private subnet ID in the second AZ>
+export SUBNET_A="<private subnet ID in the first AZ>"
+export SUBNET_B="<private subnet ID in the second AZ>"
 export BUCKET=${CLUSTER}-forensics-evidence-${ACCOUNT}
 export VICTIM_ROLE=forensics-victim-role-${CLUSTER}
 export NSV=forensics-victim NST=forensics-tools
@@ -84,6 +87,9 @@ cloudwatch:
   groups: ["api", "authentication"]
 EOF
 rosa create log-forwarder -c $CLUSTER --log-fwd-config logfwd.yaml -y
+export FWD_ID=$(rosa list log-forwarders -c $CLUSTER -o json \
+  | jq -r --arg g "ctllogfwd-$CLUSTER" '[.[] | select(.cloudwatch.log_group_name == $g)] | if length == 1 then .[0].id else empty end')
+echo "FWD_ID=${FWD_ID:?expected exactly one forwarder for ctllogfwd-$CLUSTER}"
 rosa list log-forwarders -c $CLUSTER
 ```
 
@@ -116,6 +122,8 @@ aws s3api put-object-lock-configuration --bucket $BUCKET --object-lock-configura
 # Deny the cluster's own roles
 aws s3api put-bucket-policy --bucket $BUCKET --policy "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::$BUCKET\",\"arn:aws:s3:::$BUCKET/*\"],\"Condition\":{\"ArnLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::${ACCOUNT}:role/$CLUSTER-*\",\"arn:aws:iam::${ACCOUNT}:role/${VICTIM_ROLE}\"]}}}]}"
 ```
+
+> **Note:** In `us-east-1`, remove `--create-bucket-configuration LocationConstraint=$REGION` from the first command; S3 rejects that constraint for `us-east-1`.
 
 For real investigations, put the bucket in a **separate AWS account** and use `COMPLIANCE` mode. Governance mode with 1-day retention keeps this test easy to clean up.
 
@@ -184,6 +192,8 @@ oc auth can-i get secrets -n default --as=forensic-responder                    
 oc auth can-i create nodes --subresource=checkpoint --as=system:kube-apiserver      # yes
 ```
 
+> **Note:** The kubelet caches authorization results. For up to about a minute after the binding is created, a checkpoint call can still return the `HTTP 403` above.
+
 ### 1.5 Install RHACS 5.0
 
 ```bash
@@ -202,7 +212,9 @@ kind: Subscription
 metadata: {name: rhacs-operator, namespace: rhacs-operator}
 spec: {channel: rhacs-5.0, name: rhacs-operator, source: redhat-operators, sourceNamespace: openshift-marketplace}
 EOF
-until oc get csv -n rhacs-operator 2>/dev/null | grep -q Succeeded; do sleep 10; done
+# Wait up to 10 minutes for the operator to install
+for i in $(seq 60); do oc get csv -n rhacs-operator 2>/dev/null | grep -q Succeeded && break; sleep 10; done
+oc get csv -n rhacs-operator | grep Succeeded || echo "RHACS operator not installed; check: oc get subscription,installplan -n rhacs-operator"
 
 cat <<'EOF' | oc apply -f -
 apiVersion: v1
@@ -243,10 +255,14 @@ spec:
 EOF
 ```
 
-Check the cluster's health in RHACS:
+Wait for the cluster to register and report healthy (about 3 minutes in this test), then check it:
 
 ```bash
-acs "https://$CENTRAL/v1/clusters" | jq '.clusters[0] | {name, health: .healthStatus.overallHealthStatus, auditLogState}'
+for i in $(seq 60); do
+  acs "https://$CENTRAL/v1/clusters" | jq -e --arg c "$CLUSTER" '.clusters[] | select(.name == $c and .healthStatus.overallHealthStatus == "HEALTHY")' >/dev/null && break
+  sleep 15
+done
+acs "https://$CENTRAL/v1/clusters" | jq --arg c "$CLUSTER" '.clusters[] | select(.name == $c) | {name, health: .healthStatus.overallHealthStatus, auditLogState}'
 ```
 
 Expect `HEALTHY` and `auditLogState: {}`. The empty `auditLogState` means no audit-log collection, which is expected on HCP. Each Collector pod runs `collector`, `fact` (the FAM agent) and `compliance` containers, including on the tainted nodes.
@@ -697,12 +713,14 @@ Open RHACS (`https://$CENTRAL`, user `admin`) and go to **Violations → User Wo
 
 ![User workload violations](images/violations-list.png)
 
-Within seconds, RHACS raised the following, each with full process details (path, arguments, UID, parent process and time):
+Within about a minute (about 40 seconds in testing), RHACS raised the following, each with full process details (path, arguments, UID, parent process and time):
 - **Unauthorized Process Execution**, for every new binary after the baseline locked
 - **Kubernetes Actions: Exec into Pod**, including the full command text
 - **Shell Spawned by Java Application**
 - **Process Targeting Cluster Kubelet Endpoint** and **Process Targeting Kubernetes Service Endpoint**
 - the custom token-path, `kubectl` and file-activity policies
+
+The custom file-activity policy also fires on `victim-b` when it starts, before any attack, because the JVM creates `/tmp/hsperfdata_*`. Exclude that path if you reuse the policy.
 
 ![Unauthorized processes in victim-a](images/attacker-process-list.png)
 
@@ -820,7 +838,10 @@ shasum -a 256 evidence/$F                                                       
 cd evidence && podman run --rm -e F=$F -e RUNID=$RUNID -v "$PWD":/evidence:Z localhost/forensics-analysis:1 sh -c '
   checkpointctl inspect "$F" --ps-tree-cmd --sockets --stats
   checkpointctl inspect "$F" --ps-tree-env | grep -E "CANARY|AWS_ROLE"
-  checkpointctl memparse "$F" --pid 402 --search "FORENSIC-CANARY-MEMORY-$RUNID"
+  # PID of the attacker process (its command line contains rot13), from the checkpoint process tree
+  APID=$(checkpointctl inspect "$F" --ps-tree-cmd --format json | jq -r "[.[0].process_tree | .. | objects | select(.cmdline? // \"\" | test(\"rot13\"))][0].pid")
+  echo "attacker PID: $APID"
+  checkpointctl memparse "$F" --pid "$APID" --search "FORENSIC-CANARY-MEMORY-$RUNID"
   tar --force-local -tf "$F" | grep -E "rootfs-diff|deleted"'; cd ..
 ```
 
@@ -828,9 +849,9 @@ The checkpoint showed:
 - the process tree, including the attacker's process and its command line
 - open sockets (the C2 connection `CLOSE` after `ss -K`, and DNS)
 - the environment, including the canary secret and the AWS role ARN
-- the **plaintext in-memory canary**, found with `memparse`
+- the **plaintext in-memory canary**, found with `memparse` in the attacker process
 
-Use the PID for the attacker's process from `--ps-tree-cmd` output; it was 402 in this test.
+The PID differs in every run (it was 402 and 12 in two tests), so it's taken from the checkpoint's process tree. In a real investigation, choose the process to search from the `--ps-tree-cmd` output.
 
 > **Important:** The checkpoint's `rootfs-diff.tar` contains **added** files and a `deleted.files` list, but **not files modified from the image**. In this test, the tampered `pyvenv.cfg` was missing. Always collect the overlay `upperdir` as well (next step). Checkpoint filenames contain `:`, so use `tar --force-local`.
 
@@ -866,8 +887,14 @@ metadata: {name: victim-d-data-forensic, namespace: forensics-victim}
 spec: {volumeSnapshotClassName: csi-aws-vsc, source: {persistentVolumeClaimName: victim-d-data}}
 EOF
 oc wait --for=jsonpath='{.status.readyToUse}'=true volumesnapshot/victim-d-data-forensic -n $NSV --timeout=10m
-SNAPH=$(oc get volumesnapshotcontent $(oc get volumesnapshot victim-d-data-forensic -n $NSV -o jsonpath='{.status.boundVolumeSnapshotContentName}') -o jsonpath='{.status.snapshotHandle}')
+VSC=$(oc get volumesnapshot victim-d-data-forensic -n $NSV -o jsonpath='{.status.boundVolumeSnapshotContentName}')
+# csi-aws-vsc uses deletionPolicy: Delete. Retain the evidence so deleting the victim namespace doesn't delete the EBS snapshot
+oc patch volumesnapshotcontent $VSC --type merge -p '{"spec":{"deletionPolicy":"Retain"}}'
+SNAPH=$(oc get volumesnapshotcontent $VSC -o jsonpath='{.status.snapshotHandle}')
+echo "VSC=$VSC SNAPH=$SNAPH"
 ```
+
+> **Important:** Without the patch, deleting the `victim-d-data-forensic` VolumeSnapshot or the `forensics-victim` namespace deletes the EBS snapshot, even though the imported copy below uses `Retain`. In testing, the snapshot was gone after the namespace was deleted.
 
 A PVC can only restore from a snapshot in its own namespace. To analyse the evidence in a separate namespace, import the EBS snapshot statically. The restored files keep the source namespace's UID and SELinux MCS labels, so the reader must run as root with `spc_t`:
 
@@ -926,24 +953,49 @@ A snapshot of the worker's root volume (`aws ec2 create-snapshot`) also works. A
 oc delete sa victim-sa -n $NSV && oc create sa victim-sa -n $NSV
 curl -sk -H "Authorization: Bearer $(cat sa.token)" "$API/api/v1/namespaces/$NSV/secrets" -o /dev/null -w '%{http_code}\n'   # 401
 
-# AWS: revoke active sessions for the workload role
+# AWS, step 1: block new sessions. STS validates the stolen web-identity token against the OIDC keys, not the
+# ServiceAccount, so it can still assume the role until it expires (up to 1 hour). This also blocks the real workload.
+cat > victim-role-trust-blocked.json <<EOF
+{"Version":"2012-10-17","Statement":[
+ {"Effect":"Allow","Principal":{"Federated":"arn:aws:iam::${ACCOUNT}:oidc-provider/${OIDC}"},
+  "Action":"sts:AssumeRoleWithWebIdentity",
+  "Condition":{"StringEquals":{"${OIDC}:sub":"system:serviceaccount:forensics-victim:victim-sa","${OIDC}:aud":"sts.amazonaws.com"}}},
+ {"Effect":"Deny","Principal":{"Federated":"arn:aws:iam::${ACCOUNT}:oidc-provider/${OIDC}"},
+  "Action":"sts:AssumeRoleWithWebIdentity"}]}
+EOF
+aws iam update-assume-role-policy --role-name ${VICTIM_ROLE} --policy-document file://victim-role-trust-blocked.json
+
+# AWS, step 2: revoke sessions that were already issued
 NOW=$(date -u +%FT%TZ)
 aws iam put-role-policy --role-name ${VICTIM_ROLE} --policy-name AWSRevokeOlderSessions \
   --policy-document "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Action\":[\"*\"],\"Resource\":[\"*\"],\"Condition\":{\"DateLessThan\":{\"aws:TokenIssueTime\":\"$NOW\"}}}]}"
+
+# Check: the stolen token can no longer get a session (expect AccessDenied). IAM changes can take a few seconds to apply.
+aws sts assume-role-with-web-identity --no-sign-request \
+  --role-arn arn:aws:iam::${ACCOUNT}:role/${VICTIM_ROLE} --role-session-name stolen-after-revoke \
+  --web-identity-token "$(cat aws.token)" --query AssumedRoleUser.Arn --output text
 ```
+
+Restore the original trust policy (`victim-role-trust.json`) only after the stolen token has expired and the workload has been rebuilt. Revoking sessions alone isn't enough: in testing, the stolen token obtained a new session after `AWSRevokeOlderSessions` was applied.
 
 Recreating the ServiceAccount also removes its generated image-pull secret. Pods referencing it log `FailedToRetrieveImagePullSecret` until the secret is regenerated.
 
 ### 6.11 Store the evidence with integrity
 
 ```bash
-for f in evidence/*; do [ -f "$f" ] || continue
+# Hash and upload every evidence file, including the oc adm inspect directory
+find evidence -type f -print0 | while IFS= read -r -d '' f; do
   h=$(shasum -a 256 "$f" | cut -d' ' -f1); echo "$(date -u +%FT%TZ),$(whoami),$f,$h" >> custody.csv
-  aws s3 cp "$f" "s3://$BUCKET/$f" --metadata sha256=$h
+  aws s3 cp "$f" "s3://$BUCKET/$f" --metadata sha256=$h --only-show-errors
 done
-# Then remove checkpoint archives from the node; they contain memory and secrets
-C=$(collector_up $NODE)   # recreates the collector if it has exited
-oc exec -n forensics-tools $C -- find /host/var/lib/kubelet/checkpoints -maxdepth 1 -type f -name 'checkpoint-*.tar' -print -delete
+aws s3 cp custody.csv "s3://$BUCKET/custody.csv" --only-show-errors
+aws s3 ls "s3://$BUCKET/evidence/" --recursive | wc -l    # should equal: find evidence -type f | wc -l
+
+# Then remove checkpoint archives from every forensics node (including the step 3 tests); they contain memory and secrets
+for n in $(oc get nodes -l purpose=forensics -o jsonpath='{.items[*].metadata.name}'); do
+  CN=$(collector_up $n)
+  oc exec -n forensics-tools $CN -- find /host/var/lib/kubelet/checkpoints -maxdepth 1 -type f -name 'checkpoint-*.tar' -print -delete
+done
 ```
 
 Attempting to delete a locked object version is refused with *"Access Denied because object protected by object lock"*.
@@ -965,9 +1017,9 @@ audit '{ $.objectRef.subresource = "exec" && $.objectRef.namespace = "forensics-
 # Responder checkpoint calls
 audit '{ $.objectRef.resource = "nodes" && $.objectRef.subresource = "proxy" && $.stage = "ResponseComplete" }' \
   'select(.requestURI | contains("/checkpoint/")) | {ts: .requestReceivedTimestamp, user: .user.username, code: .responseStatus.code, uri: .requestURI}'
-# Who deleted a pod
-audit '{ $.objectRef.name = "<pod>" && $.verb = "delete" && $.stage = "ResponseComplete" }' \
-  '{ts: .requestReceivedTimestamp, user: .user.username, code: .responseStatus.code}'
+# Who deleted pods in the victim namespace
+audit '{ $.objectRef.resource = "pods" && $.objectRef.namespace = "forensics-victim" && $.verb = "delete" && $.stage = "ResponseComplete" }' \
+  '{ts: .requestReceivedTimestamp, user: .user.username, pod: .objectRef.name, code: .responseStatus.code}'
 # AWS role misuse
 aws cloudtrail lookup-events --lookup-attributes AttributeKey=ResourceName,AttributeValue=arn:aws:iam::${ACCOUNT}:role/${VICTIM_ROLE} \
   --query 'Events[].CloudTrailEvent' --output json | jq -r '.[]' | jq -c \
@@ -978,7 +1030,7 @@ What the logs showed:
 - **Each request made with a stolen bound token identifies that exact token and its origin.** `user.extra` carries `credential-id: JTI=…`, plus `pod-name`, `pod-uid` and `node-name`.
 - **Reuse more than 1 hour after issue is flagged**: `authentication.k8s.io/stale-token: "subject: system:serviceaccount:forensics-victim:victim-sa, seconds after warning threshold: 73"`.
 - **`sourceIPs` is an internal hosted-control-plane address for every caller**, including requests from outside the cluster. **You can't detect off-cluster token use by IP on ROSA HCP.** Use the JTI, the stale-token annotation and behaviour instead.
-- **CloudTrail records the real public source IP** for `AssumeRoleWithWebIdentity` and for the stolen session's calls. Off-cluster misuse of a workload IAM role *can* be detected by IP.
+- **CloudTrail records the real public source IP** for `AssumeRoleWithWebIdentity`, including assumptions made with the stolen token from outside the cluster. Off-cluster misuse of a workload IAM role *can* be detected by IP. (The test role has no permissions, so the stolen session made no other AWS calls.)
 - A pod killed by RHACS shows as `delete pods by system:serviceaccount:stackrox:sensor`.
 
 Merged into one UTC timeline, these sources reproduced every attack and response step within seconds.
@@ -1033,21 +1085,21 @@ The checkpoint call (`nodes/proxy`) is never intercepted. The `admission.stackro
 | CloudTrail | ✅ Real source IP for AWS role misuse. |
 | RHACS runtime detection | ✅ Processes, lineage, exec text, file activity (container, and node for host processes). ❌ Failed execs, processes already in the baseline, namespaced API paths in the default policy. |
 | RHACS enforcement | ✅ Exec blocking. ⚠️ Fails open, and Central stays HEALTHY. ⚠️ Can block responders. ❌ No enforcement on network flows. ⚠️ Kill-pod destroys evidence. |
-| Credential revocation | ✅ ServiceAccount recreation gives 401; IAM "revoke active sessions" blocks the stolen session. |
+| Credential revocation | ✅ ServiceAccount recreation gives 401. ⚠️ IAM "revoke active sessions" alone isn't enough: the stolen web-identity token can get a new session until it expires, so block new assumptions in the role trust policy too. |
 
 ## Cleanup
 
 ```bash
 rosa edit machinepool -c $CLUSTER --autorepair=true forensics
 oc delete ns forensics-victim forensics-c2 forensics-tools forensics-analysis
-oc delete volumesnapshotcontent victim-d-evidence-import
+oc delete volumesnapshotcontent victim-d-evidence-import $VSC   # both are Retain, so the EBS snapshot remains
 aws ec2 delete-snapshot --snapshot-id $SNAPH
 oc delete securedcluster --all -n stackrox; oc delete central --all -n stackrox
 oc delete ns stackrox rhacs-operator
 oc delete clusterrole forensic-responder kube-apiserver-checkpoints
 oc delete clusterrolebinding forensic-responder kube-apiserver-checkpoints
 rosa delete machinepool -c $CLUSTER forensics -y; rosa delete machinepool -c $CLUSTER acs -y
-rosa delete log-forwarder -c $CLUSTER <forwarder-id> -y
+rosa delete log-forwarder -c $CLUSTER $FWD_ID -y
 aws iam delete-role-policy --role-name ${VICTIM_ROLE} --policy-name AWSRevokeOlderSessions
 aws iam delete-role --role-name ${VICTIM_ROLE}
 aws iam delete-role-policy --role-name CustomerLogDistribution-$CLUSTER --policy-name logfwd
