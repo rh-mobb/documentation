@@ -4,7 +4,7 @@ title: Configuring Custom Web Console and Downloads Routes on ARO (HCP)
 tags: ["ARO", "ARO HCP"]
 authors:
   - Kevin Collins
-  - Nicholas Moray
+  - Nicholas Morey
 validated_version: "5.0"
 ---
 
