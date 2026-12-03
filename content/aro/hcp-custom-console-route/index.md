@@ -62,20 +62,47 @@ Run all commands in `bash`. On macOS, start a `bash` session first if your defau
     python3.12 --version
     ```
 
-### Environment variables
+### Cluster permissions
 
-Before running these commands, ensure you are logged into the ARO (HCP) cluster with a user that has `cluster-admin` permissions. Check your identity and permissions across all namespaces:
+Before running these commands, sign in to the ARO (HCP) cluster with a user that has `cluster-admin` permissions or equivalent access to the resources used in this guide. Check your identity:
 
 ```bash
 oc auth whoami
-oc auth can-i '*' '*' --all-namespaces
 ```
 
-Expected output for `oc auth can-i`:
+If you have `cluster-admin` access, you can skip the permission checks below. If you use a scoped role, run the loop to confirm you have the permissions needed for this guide.
 
-```text
-yes
+Each entry specifies a verb, a resource, and either its namespace or `cluster` for a cluster-scoped resource. The loop uses `--all-namespaces` for cluster-scoped resources to avoid warnings about the current namespace:
+
+```bash
+for check in \
+  "create secrets openshift-config" \
+  "create routes.route.openshift.io openshift-console" \
+  "patch consoles.operator.openshift.io/cluster cluster" \
+  "get services/router-default openshift-ingress" \
+  "get services/downloads openshift-console" \
+  "get consoles.operator.openshift.io/cluster cluster" \
+  "get configmaps/console-config openshift-console" \
+  "get deployments.apps/console openshift-console" \
+  "list deployments.apps/console openshift-console" \
+  "watch deployments.apps/console openshift-console" \
+  "get routes.route.openshift.io/console-custom openshift-console" \
+  "get routes.route.openshift.io/downloads-custom-domain openshift-console" \
+  "get consoleclidownloads.console.openshift.io/oc-cli-downloads cluster" \
+  "get clusteroperators.config.openshift.io/console cluster"; do
+  read -r verb resource scope <<< "${check}"
+  printf '%s %s (%s): ' "${verb}" "${resource}" "${scope}"
+  if [ "${scope}" = "cluster" ]; then
+    oc auth can-i "${verb}" "${resource}" --all-namespaces
+  else
+    oc auth can-i "${verb}" "${resource}" --namespace "${scope}"
+  fi
+done
 ```
+
+Every labeled check should end in `yes` before you continue.
+
+### Environment variables
 
 Replace the example values with your own. Set `AZR_RESOURCE_GROUP`, `AZR_CLUSTER`, and `KUBECONFIG` to the values you used in the quickstart. `CUSTOM_DOMAIN` must be the zone name or a subdomain of it.
 
