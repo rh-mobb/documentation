@@ -148,6 +148,10 @@ Confirm that the value is a public IP address and not empty.
 
 ## Request a TLS certificate
 
+{{% alert state="info" header="Automate certificate management" %}}
+This guide uses the certbot CLI for convenience and should feel familiar if you manage certificates through external processes. For ongoing certificate management, we recommend configuration as code where possible. The supported [cert-manager Operator for Red Hat OpenShift](https://catalog.redhat.com/en/software/container-stacks/detail/64f1ad6f3af5362f09c9ce16) enables declarative certificate management, automatic certificate renewal, and automatic ACME DNS-01 challenge management when configured with your DNS provider and the required permissions.
+{{% /alert %}}
+
 certbot proves domain ownership to Let's Encrypt by creating temporary TXT records in the Azure DNS zone through the `certbot-dns-azure` plugin.
 
 1. Install certbot and the Azure DNS plugin in a virtual environment
