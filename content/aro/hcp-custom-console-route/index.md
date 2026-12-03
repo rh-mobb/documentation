@@ -64,7 +64,18 @@ Run all commands in `bash`. On macOS, start a `bash` session first if your defau
 
 ### Environment variables
 
-Before running this commands, ensure you are logged into the ARO (HCP) cluster with a user that has cluster-admin permissions.
+Before running these commands, ensure you are logged into the ARO (HCP) cluster with a user that has `cluster-admin` permissions. Check your identity and permissions across all namespaces:
+
+```bash
+oc auth whoami
+oc auth can-i '*' '*' --all-namespaces
+```
+
+Expected output for `oc auth can-i`:
+
+```text
+yes
+```
 
 Replace the example values with your own. Set `AZR_RESOURCE_GROUP`, `AZR_CLUSTER`, and `KUBECONFIG` to the values you used in the quickstart. `CUSTOM_DOMAIN` must be the zone name or a subdomain of it.
 
