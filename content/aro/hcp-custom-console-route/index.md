@@ -1,6 +1,6 @@
 ---
 date: '2026-11-20'
-title: Configuring Custom Web Console and Downloads Routes on ARO HCP
+title: Configuring Custom Web Console and Downloads Routes on ARO (HCP)
 tags: ["ARO", "ARO HCP"]
 authors:
   - Kevin Collins
@@ -8,9 +8,9 @@ authors:
 validated_version: "5.0"
 ---
 
-Azure Red Hat OpenShift (ARO) with hosted control planes (HCP) serves the web console and CLI downloads page on generated hostnames such as `console-openshift-console.apps.aro.cluster.<id>.<region>.aroapp-hcp.io`. This guide replaces them with hostnames in a domain you control, for example `console.aro.example.com` and `downloads.aro.example.com`, using a Let's Encrypt certificate and DNS records in an Azure DNS zone. Microsoft Entra ID sign-in to the console continues to work on the custom hostname.
+Azure Red Hat OpenShift with hosted control plane serves the web console and CLI downloads page on generated hostnames such as `console-openshift-console.apps.aro.cluster.<id>.<region>.aroapp-hcp.io`. This guide replaces them with hostnames in a domain you control, for example `console.aro.example.com` and `downloads.aro.example.com`, using a Let's Encrypt certificate and DNS records in an Azure DNS zone. Microsoft Entra ID sign-in to the console continues to work on the custom hostname.
 
-The guide covers an ARO HCP cluster on OpenShift 5.x that uses Microsoft Entra ID as its external authentication provider and will work with other external authentication providers.
+The guide covers an ARO (HCP) cluster on OpenShift 5.x that uses Microsoft Entra ID as its external authentication provider and will work with other external authentication providers.
 
 {{% alert state="info" header="Azure Public DNS Zone" %}}
 This guide also uses a public DNS zone but the same steps will also work with a private DNS zone.
@@ -22,13 +22,13 @@ This guide uses Azure DNS for the DNS records and for Let's Encrypt domain valid
 {{% /alert %}}
 
 
-![ARO HCP custom console and downloads architecture: a browser resolves the custom console and downloads hostnames through the Azure DNS public zone to the public IP of the default router, which routes to the console and downloads routes in the openshift-console namespace. Console sign-in redirects to Microsoft Entra ID and back to the custom console hostname.](ARO_HCP_Custom_Console_Architecture.png)
+![ARO (HCP) custom console and downloads architecture: a browser resolves the custom console and downloads hostnames through the Azure DNS public zone to the public IP of the default router, which routes to the console and downloads routes in the openshift-console namespace. Console sign-in redirects to Microsoft Entra ID and back to the custom console hostname.](ARO_HCP_Custom_Console_Architecture.png)
 
 ## Prerequisites
 
 ### Cluster
 
-* A ARO HCP cluster running OpenShift 5.x, deployed by following the [ARO HCP Quickstart](/experts/aro/quickstart-hcp/), including its [Configure OIDC authentication for console access](/experts/aro/quickstart-hcp/#configure-oidc-authentication-for-console-access) section. The console must already be reachable on its default hostname with Microsoft Entra ID sign-in.
+* An ARO (HCP) cluster running OpenShift 5.x, deployed by following the [ARO (HCP) Quickstart](/experts/aro/quickstart-hcp/), including its [Configure OIDC authentication for console access](/experts/aro/quickstart-hcp/#configure-oidc-authentication-for-console-access) section. The console must already be reachable on its default hostname with Microsoft Entra ID sign-in.
 * Permission to update the Microsoft Entra application registration created by the quickstart.
 
 ### Azure DNS zone
@@ -64,7 +64,7 @@ Run all commands in `bash`. On macOS, start a `bash` session first if your defau
 
 ### Environment variables
 
-Before running this commands, ensure you are logged into the ARO cluster with a user that has cluster-admin permissions.
+Before running this commands, ensure you are logged into the ARO (HCP) cluster with a user that has cluster-admin permissions.
 
 Replace the example values with your own. Set `AZR_RESOURCE_GROUP`, `AZR_CLUSTER`, and `KUBECONFIG` to the values you used in the quickstart. `CUSTOM_DOMAIN` must be the zone name or a subdomain of it.
 
@@ -370,6 +370,6 @@ Use the custom hostname for console sign-in from now on.
 
 ## Related documentation
 
-* [Configure an external authentication provider for ARO HCP](https://learn.microsoft.com/en-us/azure/openshift/howto-configure-external-authentication)
+* [Configure an external authentication provider for ARO (HCP)](https://learn.microsoft.com/en-us/azure/openshift/howto-configure-external-authentication)
 * [Manage DNS records and record sets by using the Azure CLI](https://learn.microsoft.com/en-us/azure/dns/dns-operations-recordsets-cli)
 * [certbot-dns-azure plugin](https://docs.certbot-dns-azure.co.uk/en/latest/)
