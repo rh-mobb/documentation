@@ -15,7 +15,7 @@ This is Part 2 of[Deploying BGP Cloud Connector on ARO](https://cloud.redhat.com
 
 BGP Cloud Connector configures route advertisements and node forwarding, while Azure Route Server exchanges and distributes routes. Neither the Operator nor Route Server carries workload traffic. The packets travel through the worker nodes, OVN-Kubernetes, and the Azure network fabric, which must have a route to the firewall for internet egress. In this example, the worker subnet uses the firewall as its internet next hop. 
 
-> **Caution:** The default route applies to every worker node in the associated subnet, including node-originated traffic and hosted workloads. It is not limited to the CUDN VMs. Allow the workers' required outbound dependencies before attaching the route table. Changing the return path can also disrupt existing connections, including console and ingress access; outbound allow rules alone do not prevent asymmetric routing. In this example, we apply the UDR to the subnet of the worker node pool dedicated to hosting guest VMs.
+> **Caution:** The default route addition below applies to every worker node in the associated subnet, including node-originated traffic and hosted workloads. It is not limited to the CUDN VMs. Allow the workers' required outbound dependencies before attaching the route table. Changing the return path can also disrupt existing connections, including console and ingress access; outbound allow rules alone do not prevent asymmetric routing. In this example, we apply the UDR to a subnet of worker node pool dedicated to hosting guest VMs.
 
 ## Architecture
 
