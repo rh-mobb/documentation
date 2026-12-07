@@ -245,7 +245,7 @@ oc get nodes -o wide
 
 > **Note:** Use HTTPS rather than `ping` to verify this internet egress path. Azure Firewall does not support public SNAT for non-TCP/UDP protocols such as ICMP, so an internet ping can fail even when HTTPS works. This limitation concerns internet-bound public SNAT, rather than all ICMP traffic through the firewall. See [Azure Firewall known issues](https://learn.microsoft.com/en-us/azure/firewall/firewall-known-issues).
 
-Connect to the VM as `cloud-user` using the SSH key and routed access path configured in Part 1. Run inside the guest:
+Connect to the VM as `cloud-user` as configured in Part 1. Run inside the guest:
 
 ```bash
 ip -4 -brief address show dev enp1s0
