@@ -11,7 +11,7 @@ validated_version: "4.22"
 
 This guide provides internet access for OpenShift Virtualization VMs on an advertised ClusterUserDefinedNetwork (CUDN) using an Azure user-defined route (UDR) on the existing worker subnet and Azure Firewall Standard.
 
-This is Part 2 of [Deploying BGP Cloud Connector on ARO (standard architecture)]([/experts/aro/bgp-cloud-connector/](https://cloud.redhat.com/experts/aro/bgp-cloud-connector/)). Complete Part 1 first to configure BGP Cloud Connector, Azure Route Server, the advertised CUDN, and the test VM. This guide adds the firewall and outbound route, then verifies the original VM source address, public SNAT, and reply traffic.
+This is Part 2 of [Deploying BGP Cloud Connector on ARO (Part 1)](/experts/aro/bgp-cloud-connector/). Complete Part 1 first to configure BGP Cloud Connector, Azure Route Server, the advertised CUDN, and the test VM. This guide adds the firewall and outbound route, then verifies the original VM source address, public SNAT, and reply traffic.
 
 BGP Cloud Connector configures route advertisements and node forwarding, while Azure Route Server exchanges and distributes routes. Neither the Operator nor Route Server carries workload traffic. The packets travel through the worker nodes, OVN-Kubernetes, and the Azure network fabric, which must have a route to the firewall for internet egress. In this example, the worker subnet uses the firewall as its internet next hop. 
 
