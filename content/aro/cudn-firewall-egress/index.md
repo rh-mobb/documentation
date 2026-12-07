@@ -11,11 +11,11 @@ validated_version: "4.22"
 
 This guide provides internet access for OpenShift Virtualization VMs on an advertised ClusterUserDefinedNetwork (CUDN) using an Azure user-defined route (UDR) on the existing worker subnet and Azure Firewall Standard.
 
-This is Part 2 of [Deploying BGP Cloud Connector on ARO (standard architecture)](/experts/aro/bgp-cloud-connector/). Complete Part 1 first to configure BGP Cloud Connector, Azure Route Server, the advertised CUDN, and the test VM. This guide adds the firewall and outbound route, then verifies the original VM source address, public SNAT, and reply traffic.
+This is Part 2 of [Deploying BGP Cloud Connector on ARO (standard architecture)]([/experts/aro/bgp-cloud-connector/](https://cloud.redhat.com/experts/aro/bgp-cloud-connector/)). Complete Part 1 first to configure BGP Cloud Connector, Azure Route Server, the advertised CUDN, and the test VM. This guide adds the firewall and outbound route, then verifies the original VM source address, public SNAT, and reply traffic.
 
-BGP Cloud Connector configures route advertisements and node forwarding, while Azure Route Server exchanges and distributes routes. Neither the Operator nor Route Server carries workload traffic. The packets travel through the worker nodes, OVN-Kubernetes, and the Azure network fabric, which must have a route to the firewall for internet egress. In this example, the worker subnet uses the firewall as its internet next hop. See the [architecture section below](#architecture) for the packet flow.
+BGP Cloud Connector configures route advertisements and node forwarding, while Azure Route Server exchanges and distributes routes. Neither the Operator nor Route Server carries workload traffic. The packets travel through the worker nodes, OVN-Kubernetes, and the Azure network fabric, which must have a route to the firewall for internet egress. In this example, the worker subnet uses the firewall as its internet next hop. 
 
-> **Caution:** The default route applies to every worker node in the associated subnet, including node-originated traffic and hosted workloads. It is not limited to the CUDN VMs. Allow the workers' required outbound dependencies before attaching the route table. Changing the return path can also disrupt existing connections, including console and ingress access; outbound allow rules alone do not prevent asymmetric routing. In this example, we apply the UDR to the subnet of the worker node pool dedicated to hosting guest VMs; ingress controller/HAProxy pods run on other nodes outside this subnet.
+> **Caution:** The default route applies to every worker node in the associated subnet, including node-originated traffic and hosted workloads. It is not limited to the CUDN VMs. Allow the workers' required outbound dependencies before attaching the route table. Changing the return path can also disrupt existing connections, including console and ingress access; outbound allow rules alone do not prevent asymmetric routing. In this example, we apply the UDR to the subnet of the worker node pool dedicated to hosting guest VMs.
 
 ## Architecture
 
@@ -42,7 +42,7 @@ You need:
 - the `bgp-test-vm` VM in the `bgp-test-vms` namespace, with working SSH access
 - Azure CLI, `oc`, and permission to create the firewall and manage the worker subnet's route table
 - space in the existing VNet for `AzureFirewallSubnet`, unless it already exists
-- firewall network rule logs available in Log Analytics for the final verification
+- Firewall network rule logs available in Log Analytics (Optional final verification)
 
 Azure Firewall and its public IP incur charges. The commands use Bash and the resource names from Part 1.
 
@@ -60,7 +60,7 @@ export WORKER_SUBNET_NAME="<existing-worker-subnet>"
 export WORKER_SUBNET_CIDR="$(az network vnet subnet show \
   -g "${RESOURCE_GROUP}" --vnet-name "${VNET_NAME}" \
   -n "${WORKER_SUBNET_NAME}" --query addressPrefix -o tsv)"
-export FIREWALL_SUBNET_CIDR="10.0.5.0/24"
+export FIREWALL_SUBNET_CIDR="<subnet_from_your_vnet"
 export FIREWALL_NAME="cudn-egress-fw"
 export FIREWALL_POLICY_NAME="cudn-egress-policy"
 export FIREWALL_PIP_NAME="cudn-egress-pip"
@@ -162,7 +162,7 @@ Every CUDN VM worker NIC must show `IPForwarding: True`. Wait for Operator recon
 
 ## 4. Add the default route to the worker subnet
 
-Keep BGP route propagation enabled so routes learned through Route Server remain available. If the worker subnet already has a route table, add the route to that table instead of replacing its association.
+Keep BGP route propagation enabled so the worker NICs retain routes distributed by Route Server alongside the new default UDR. These learned routes appear in the NICs’ effective routes; Route Server does not modify the route table’s configured entries.
 
 ```bash
 az network vnet subnet show -g "${RESOURCE_GROUP}" \
@@ -203,14 +203,36 @@ az network nic show --ids "${WORKER_NIC_ID}" \
   --query '{NIC:name,IP:ipConfigurations[0].privateIPAddress,IPForwarding:enableIPForwarding}' \
   -o table
 
-az network nic show-effective-route-table --ids "${WORKER_NIC_ID}" \
-  --query "value[?contains(addressPrefix, '0.0.0.0/0')].{State:state,Source:source,Prefix:addressPrefix[0],NextHopType:nextHopType,NextHopIP:nextHopIpAddress[0]}" \
+az network nic show-effective-route-table \
+  --ids "${WORKER_NIC_ID}" \
   -o table
 ```
 
 Expect an `Active` default route with source `User`, next-hop type `VirtualAppliance`, and next-hop IP matching `${FIREWALL_PRIVATE_IP}`. An overridden system default route may also appear as `Invalid`. Effective routes show the Azure forwarding configuration; the HTTPS and firewall log checks below verify actual traffic. See [diagnosing Azure routing](https://learn.microsoft.com/en-us/azure/virtual-network/diagnose-network-routing-problem).
 
-<!-- Evidence to insert before publication: hosting worker NIC IPForwarding=True and Active default route to the firewall private IP. -->
+```
+$ az network nic show --ids "${WORKER_NIC_ID}" \
+  --query '{NIC:name,IP:ipConfigurations[0].privateIPAddress,IPForwarding:enableIPForwarding}' \
+  -o table
+
+NIC                                IP        IPForwarding
+---------------------------------  --------  --------------
+vms-egress-westeurope-1-jvxbj-nic  10.0.4.4  True
+
+
+az network nic show-effective-route-table \
+  --ids "${WORKER_NIC_ID}" \
+  -o table
+Source                 State    Address Prefix    Next Hop Type          Next Hop IP
+---------------------  -------  ----------------  ---------------------  -----------------
+Default                Active   10.0.6.0/24       VnetLocal
+Default                Active   10.0.0.0/21       VnetLocal
+VirtualNetworkGateway  Active   10.201.0.0/16     VirtualNetworkGateway  10.0.4.4 10.0.4.5
+Default                Invalid  0.0.0.0/0         Internet
+User                   Active   0.0.0.0/0         VirtualAppliance       10.0.5.4               <<<
+Default                Active   10.0.0.4/32       InterfaceEndpoint
+
+```
 
 ## 5. Verify internet access and SNAT
 
@@ -226,11 +248,11 @@ oc get nodes -o wide
 Connect to the VM as `cloud-user` using the SSH key and routed access path configured in Part 1. Run inside the guest:
 
 ```bash
-ip -4 address show
-curl -4 --noproxy '*' --fail --show-error --max-time 20 \
-  -o /dev/null -w 'HTTP %{http_code}\n' https://one.one.one.one/
-curl -4 --noproxy '*' --fail --show-error --max-time 20 https://api.ipify.org
-printf '\n'
+ip -4 -brief address show dev enp1s0
+
+curl --noproxy '*' --resolve one.one.one.one:443:1.1.1.1   -sS -o /dev/null   -w 'HTTP %{http_code}\n'   https://one.one.one.one/
+
+curl -4 --noproxy '*' --fail --show-error --max-time 20 https://api.ipify.org && echo
 ```
 
 In the Azure CLI terminal, retrieve the firewall public IP:
@@ -242,26 +264,49 @@ az network public-ip show -g "${RESOURCE_GROUP}" \
 
 The HTTPS request should return `HTTP 200`. The IP reported by `api.ipify.org` must match the firewall public IP. Together, these show that the guest can establish an internet connection, Azure Firewall applies public SNAT, and the reply reaches the guest. `--noproxy '*'` bypasses any HTTP proxy configured in the guest.
 
-<!-- Evidence to insert before publication: guest CUDN IP and placement; HTTP 200; api.ipify.org output; matching Azure Firewall public IP. -->
+```
+[cloud-user@bgp-test-vm ~]$ ip -4 -brief address show dev enp1s0
+enp1s0           UP             10.201.0.3/16
+[cloud-user@bgp-test-vm ~]$ curl --noproxy '*' --resolve one.one.one.one:443:1.1.1.1   -sS -o /dev/null   -w 'HTTP %{http_code}\n'   https://one.one.one.one/
+HTTP 200
+[cloud-user@bgp-test-vm ~]$
+[cloud-user@bgp-test-vm ~]$ curl -4 --noproxy '*' --fail --show-error --max-time 20 https://api.ipify.org && echo
+20.105.187.247
+[cloud-user@bgp-test-vm ~]$
+---
+az network public-ip show -g "${RESOURCE_GROUP}" \
+  -n "${FIREWALL_PIP_NAME}" --query ipAddress -o tsv
+
+20.105.187.247
+```
 
 ## 6. Verify the original source IP in firewall logs
 
 Open the firewall's **Logs** page. Replace the sample address with the test VM's CUDN IP and run:
 
 ```kusto
-AZFWNetworkRule
+AzureDiagnostics
 | where TimeGenerated > ago(30m)
-| where SourceIp == "10.201.0.4"
+| where Category == "AzureFirewallNetworkRule"
+| parse msg_s with Protocol " request from " SourceIp ":" SourcePort:int " to " DestinationIp ":" DestinationPort:int *
+| where SourceIp == "10.201.0.3"
 | where DestinationPort == 443
-| project TimeGenerated, SourceIp, SourcePort, DestinationIp,
-          DestinationPort, Protocol, Action, RuleCollection, Rule
+| project TimeGenerated, SourceIp, SourcePort,
+          DestinationIp, DestinationPort, Protocol, msg_s
 | order by TimeGenerated desc
 ```
 
-The matching connection must show the VM's CUDN address as `SourceIp`, destination port `443`, and action `Allow`. This proves the original CUDN source reaches the firewall. Allow several minutes for log ingestion.
+The matching connection must show the VM's CUDN address as `SourceIp`, destination port `443`, and action `Allow`. This proves the original CUDN source reaches the firewall.
 
-<!-- Evidence to insert before publication: AZFWNetworkRule output for the same timed guest request, including SourceIp, DestinationIp, DestinationPort, Action, and rule name. -->
+```
 
+
+DestinationIp    DestinationPort    Protocol    SourceIp    SourcePort    TableName      TimeGenerated                Msg_s
+---------------  -----------------  ----------  ----------  ------------  -------------  ---------------------------  ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+1.1.1.1          443                TCP         10.201.0.3  34808         PrimaryResult  2026-12-07T22:07:31.556803Z  TCP request from 10.201.0.3:34808 to 1.1.1.1:443. Action: Allow.. Policy: test-cudn-egress-policy. Rule Collection Group: cudn-egress. Rule Collection: allow-cudn-pilot. Rule: Allow-all
+172.67.74.152    443                TCP         10.201.0.3  48388         PrimaryResult  2026-12-07T21:45:18.803133Z  TCP request from 10.201.0.3:48388 to 172.67.74.152:443. Action: Allow.. Policy: test-cudn-egress-policy. Rule Collection Group: cudn-egress. Rule Collection: allow-cudn-pilot. Rule: Allow-all
+104.26.12.205    443                TCP         10.201.0.3  48508         PrimaryResult  2026-12-07T21:45:13.686398Z  TCP request from 10.201.0.3:48508 to 104.26.12.205:443. Action: Allow.. Policy: test-cudn-egress-policy. Rule Collection Group: cudn-egress. Rule Collection: allow-cudn-pilot. Rule: Allow-all
+```
 The network rule log records the original source, rather than the public SNAT translation. Use it together with the public IP comparison and successful HTTPS response above. `AZFWNatRule` records DNAT rules and is not evidence of outbound SNAT. See [AZFWNetworkRule](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/azfwnetworkrule) and [AZFWNatRule](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/azfwnatrule).
 
 ## References
