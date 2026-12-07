@@ -311,6 +311,6 @@ The network rule log records the original source, rather than the public SNAT tr
 
 ## References
 
-- [Part 1: Deploying BGP Cloud Connector on ARO (standard architecture)](/experts/aro/bgp-cloud-connector/)
+- [Part 1: Deploying BGP Cloud Connector on ARO (standard architecture)](https://cloud.redhat.com/experts/aro/bgp-cloud-connector/)
 - [Azure Firewall SNAT](https://learn.microsoft.com/en-us/azure/firewall/snat-private-range)
 - [Azure Route Server FAQ](https://learn.microsoft.com/en-us/azure/route-server/route-server-faq)
