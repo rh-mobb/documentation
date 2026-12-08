@@ -38,17 +38,17 @@ Azure Firewall tracks the connection and translates the reply back to the VM's p
 
 You need:
 
-- the working ARO (standard architecture), BGP Cloud Connector, Route Server, and CUDN configuration from Part 1
-- the `bgp-test-vm` VM in the `bgp-test-vms` namespace, with working SSH access
-- Azure CLI, `oc`, and permission to create the firewall and manage the worker subnet's route table
-- space in the existing VNet for `AzureFirewallSubnet`, unless it already exists
+- The working ARO (standard architecture) configured for UDR, Route Table configured to internet via Azure Firewall as the next hop, the BGP Cloud Connector, Route Server, and CUDN configuration from Part 1
+- The `bgp-test-vm` VM in the `bgp-test-vms` namespace, with working SSH access
+- Azure CLI, `oc`, and permission to add a firewall rule.
 - Firewall network rule logs available in Log Analytics (Optional final verification)
 
-Azure Firewall and its public IP incur charges. The commands use Bash and the resource names from Part 1.
+The commands use Bash and the resource names from Part 1.
 
 ## 1. Set the variables
 
-Set the values for the environment configured in Part 1. Set the name of the existing worker subnet. If creating `AzureFirewallSubnet`, choose an unused prefix inside the VNet address space.
+Set the values for the environment configured in Part 1. Set the name of the existing worker subnet. 
+
 
 ```bash
 export SUBSCRIPTION_ID="$(az account show --query id -o tsv)"
@@ -60,28 +60,18 @@ export WORKER_SUBNET_NAME="<existing-worker-subnet>"
 export WORKER_SUBNET_CIDR="$(az network vnet subnet show \
   -g "${RESOURCE_GROUP}" --vnet-name "${VNET_NAME}" \
   -n "${WORKER_SUBNET_NAME}" --query addressPrefix -o tsv)"
-export FIREWALL_SUBNET_CIDR="<subnet_from_your_vnet"
-export FIREWALL_NAME="cudn-egress-fw"
+export FIREWALL_NAME="existing-firewall-name"
 export FIREWALL_POLICY_NAME="cudn-egress-policy"
-export FIREWALL_PIP_NAME="cudn-egress-pip"
+export FIREWALL_PIP_NAME="existing-firewall-pip"
 export EGRESS_ROUTE_TABLE_NAME="cudn-egress-rt"
 ```
 
-Confirm `WORKER_SUBNET_CIDR` matches the existing worker subnet prefix before creating the firewall rule.
 
-## 2. Create the firewall
+## 2. Create the firewall rule for the CUDN prefix:
 
-Azure Firewall requires a subnet named `AzureFirewallSubnet`. If it already exists, reuse it and omit the subnet creation command.
+Azure Firewall already in use by the ARO cluster, add the network firewall policy with the appropriate priority to the existing rules:
 
 ```bash
-az network vnet subnet create -g "${RESOURCE_GROUP}" \
-  --vnet-name "${VNET_NAME}" -n AzureFirewallSubnet \
-  --address-prefixes "${FIREWALL_SUBNET_CIDR}"
-
-az network public-ip create -g "${RESOURCE_GROUP}" \
-  -n "${FIREWALL_PIP_NAME}" --location "${LOCATION}" \
-  --sku Standard --allocation-method Static
-
 az network firewall policy create -g "${RESOURCE_GROUP}" \
   -n "${FIREWALL_POLICY_NAME}" --location "${LOCATION}" --sku Standard
 
@@ -98,26 +88,10 @@ az network firewall policy rule-collection-group collection add-filter-collectio
   --destination-addresses '*' --destination-ports '*' \
   --ip-protocols TCP UDP
 
-az network firewall create -g "${RESOURCE_GROUP}" \
-  -n "${FIREWALL_NAME}" --location "${LOCATION}" \
-  --sku AZFW_VNet --tier Standard \
-  --firewall-policy "${FIREWALL_POLICY_NAME}" \
-  --vnet-name "${VNET_NAME}" --conf-name primary \
-  --public-ip "${FIREWALL_PIP_NAME}"
-
-export FIREWALL_PRIVATE_IP="$(az network firewall show \
-  -g "${RESOURCE_GROUP}" -n "${FIREWALL_NAME}" \
-  --query 'ipConfigurations[0].privateIPAddress' -o tsv)"
-export FIREWALL_PUBLIC_IP="$(az network public-ip show \
-  -g "${RESOURCE_GROUP}" -n "${FIREWALL_PIP_NAME}" \
-  --query ipAddress -o tsv)"
-
-az network firewall show -g "${RESOURCE_GROUP}" -n "${FIREWALL_NAME}" \
-  --query '{state:provisioningState,privateIP:ipConfigurations[0].privateIPAddress}' \
-  -o table
 ```
 
-Continue when the firewall reports `Succeeded` and has a private IP. This test rule allows outbound TCP and UDP from the CUDN and worker subnet. For production, restrict it to the required VM destinations and [ARO outbound dependencies](https://learn.microsoft.com/en-us/azure/openshift/concepts-networking#required-outbound-connectivity).
+This test rule allows outbound TCP and UDP from the CUDN "10.201.0.0/16" prefix to internet. For production, restrict it to the required VMs destinations.
+
 
 ## 3. Enable IP forwarding on VM workers
 
