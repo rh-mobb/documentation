@@ -11,7 +11,7 @@ validated_version: "4.22"
 
 This guide enables internet access for OpenShift Virtualization VMs on an advertised ClusterUserDefinedNetwork (CUDN) through the Azure Firewall already providing outbound connectivity for an Azure Red Hat OpenShift (ARO) cluster with standard architecture and UserDefinedRouting.
 
-This is Part 2 of [Deploying BGP Cloud Connector on ARO](/experts/aro/bgp-cloud-connector/). Complete Part 1 first to configure BGP Cloud Connector, Azure Route Server, the advertised CUDN, and the test VM. This guide adds a network rule for the CUDN source prefix and verifies node forwarding, existing routing, public SNAT, and reply traffic.
+This is Part 2 of [Deploying BGP Cloud Connector on ARO](https://cloud.redhat.com/experts/aro/bgp-cloud-connector/). Complete Part 1 first to configure BGP Cloud Connector, Azure Route Server, the advertised CUDN, and the test VM. This guide adds a network rule for the CUDN source prefix and verifies node forwarding, existing routing, public SNAT, and reply traffic.
 
 BGP Cloud Connector configures route advertisements and node forwarding, while Azure Route Server exchanges and distributes routes. Neither the Operator nor Route Server carries workload traffic. Packets travel through worker nodes, OVN-Kubernetes, and the Azure network fabric using the existing route to the firewall.
 
@@ -309,6 +309,6 @@ The network rule log records the original source, rather than the public SNAT tr
 
 ## References
 
-- [Part 1: Deploying BGP Cloud Connector on ARO (standard architecture)](/experts/aro/bgp-cloud-connector/)
+- [Part 1: Deploying BGP Cloud Connector on ARO (standard architecture)](https://cloud.redhat.com/experts/aro/bgp-cloud-connector/)
 - [Azure Firewall SNAT](https://learn.microsoft.com/en-us/azure/firewall/snat-private-range)
 - [Azure Route Server FAQ](https://learn.microsoft.com/en-us/azure/route-server/route-server-faq)
