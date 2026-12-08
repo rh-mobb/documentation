@@ -38,14 +38,13 @@ Azure Firewall tracks the connection and translates the reply back to the VM's p
 
 You need:
 
-- a private ARO (standard architecture) cluster created with `UserDefinedRouting`, with working outbound connectivity through an existing Azure Firewall
-- the BGP Cloud Connector, Route Server, and advertised CUDN configuration from Part 1
-- an existing worker-subnet default route to the firewall and a return route from the firewall to the advertised CUDN through the BGP router nodes; if the firewall is in a hub VNet, the required peering and route propagation must already be configured
-- the `bgp-test-vm` VM in the `bgp-test-vms` namespace, with working SSH access
+- A private ARO (standard architecture) cluster created with `UserDefinedRouting`, with working outbound connectivity through an existing Azure Firewall
+- The BGP Cloud Connector, Route Server, and advertised CUDN configuration from Part 1
+- An existing worker-subnet default route to the firewall and a return route from the firewall to the advertised CUDN through the BGP router nodes; if the firewall is in a hub VNet, the required peering and route propagation must already be configured
+- The `bgp-test-vm` VM in the `bgp-test-vms` namespace, with working SSH access
 - Azure CLI, `oc`, access to read the cluster's Azure networking configuration, and permission to update the firewall's attached policy
-- network rule logs in Log Analytics for the optional final verification
+- Azure Firewall Network rule logs in Log Analytics (for the optional final verification)
 
-Private API or ingress visibility does not determine the cluster's outbound type. This procedure does not convert a `Loadbalancer` cluster to `UserDefinedRouting` or change subnet routing.
 
 The commands use Bash. The public-IP comparison assumes the firewall performs public SNAT directly, without an upstream NAT Gateway or forced-tunneling egress appliance.
 
@@ -216,7 +215,7 @@ az network firewall policy rule-collection-group collection list \
   --rule-collection-group-name "${FIREWALL_RULE_COLLECTION_GROUP}" -o json
 ```
 
-Choose an unused collection name and priority after reviewing the existing and inherited policy rules. The example uses priority `200`; change it to fit the policy. Add a network allow collection to that existing group:
+Choose an unused collection name and priority after reviewing the existing and inherited policy rules. The example uses priority `200`; change it to fit your policy. Add a network allow collection to that existing group:
 
 ```bash
 az network firewall policy rule-collection-group collection add-filter-collection \
@@ -229,7 +228,7 @@ az network firewall policy rule-collection-group collection add-filter-collectio
   --ip-protocols TCP
 ```
 
-This example permits outbound TCP port 443 from the CUDN prefix only. Existing worker-subnet rules remain unchanged. Network rules are evaluated before application rules, so this broad HTTPS allow would bypass application-rule destination restrictions for the matching traffic. Use approved destination restrictions rather than `*` when the existing policy requires them. For production, use the approved VM destinations and ports. If restricting the test to `1.1.1.1`, separately permit the public-IP lookup endpoint used below.
+This example permits outbound TCP port 443 from the CUDN prefix only. Existing worker-subnet rules remain unchanged. Network rules are evaluated before application rules, so this broad HTTPS allow would bypass application-rule destination restrictions for the matching traffic. Use approved destination restrictions rather than `*` when the existing policy requires them. For production, use the approved VM destinations and ports.
 
 ## 5. Verify internet access and SNAT
 
@@ -262,7 +261,7 @@ for public_ip_id in $(az network firewall show \
 done
 ```
 
-The HTTPS request should return `HTTP 200`. The IP reported by `api.ipify.org` must match one of the firewall public IPs. With a single public IP, it should match that address exactly. If the existing design uses a NAT Gateway or upstream egress appliance, compare against that component's public IP instead. For the direct firewall egress design used here, these checks show that the guest can establish an internet connection, Azure Firewall applies public SNAT, and the reply reaches the guest. `--noproxy '*'` bypasses any HTTP proxy configured in the guest.
+The HTTPS request should return `HTTP 200`. The IP reported by `api.ipify.org` must match one of the firewall public IPs. The checks below show that the guest can establish an internet connection, Azure Firewall applies public SNAT, and the reply reaches the guest. `--noproxy '*'` bypasses any HTTP proxy configured in the guest.
 
 ```
 [cloud-user@bgp-test-vm ~]$ ip -4 -brief address show dev enp1s0
