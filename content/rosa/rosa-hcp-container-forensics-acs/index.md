@@ -23,7 +23,7 @@ You will:
 
 Everything here was run end to end on ROSA HCP **4.22.19** with RHACS **5.0.0**. The [findings](#findings) section summarises what worked and what didn't.
 
-> **Note:** The kubelet checkpoint API is beta in Kubernetes (enabled by default since 1.30, and still beta in Kubernetes 1.35, which OpenShift 4.22 uses). Red Hat documents it as generally available in OpenShift 4.17 and later ([Red Hat KB 7008477](https://access.redhat.com/solutions/7008477)). It isn't described in the ROSA documentation. It worked on ROSA HCP 4.22 in this test, but confirm supportability with Red Hat before you rely on it in production incident response. The API only creates checkpoints. Restoring them, and checkpointing a whole pod (planned upstream for Kubernetes 1.38), are out of scope.
+> **Note:** The API only creates checkpoints. Restoring them, and checkpointing a whole pod (planned upstream for Kubernetes 1.38), are out of scope.
 
 ## Prerequisites
 
