@@ -1,6 +1,6 @@
 ---
 date: "2026-12-07"
-title: "CUDN internet egress through Azure Firewall on ARO (standard architecture), Part 2"
+title: "VM CUDN internet egress through Azure Firewall on ARO (standard architecture)"
 tags: ["ARO", "ARO Standard", "Virtualization"]
 authors:
   - "Ahmed ElGendy"
