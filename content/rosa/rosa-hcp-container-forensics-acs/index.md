@@ -240,9 +240,11 @@ export CENTRAL=$(oc get route central -n stackrox -o jsonpath='{.spec.host}')
 export ACS_PW=$(oc get secret central-htpasswd -n stackrox -o jsonpath='{.data.password}' | base64 -d)
 acs(){ curl -sk -u "admin:$ACS_PW" "$@"; }
 
-# Register the cluster with a cluster registration secret (CRS)
+# Wait until Central's API answers, then register the cluster with a cluster registration secret (CRS)
+until [ "$(acs -o /dev/null -w '%{http_code}' "https://$CENTRAL/v1/ping")" = "200" ]; do echo "waiting for Central API..."; sleep 10; done
 acs -X POST "https://$CENTRAL/v1/cluster-init/crs" -d "{\"name\":\"$CLUSTER\"}" \
-  | jq -r .crs | base64 -d | oc apply -n stackrox -f -
+  | jq -er .crs | base64 -d | oc apply -n stackrox -f -
+oc get secret cluster-registration-secret -n stackrox   # must exist before you create the SecuredCluster
 
 cat <<EOF | oc apply -f -
 apiVersion: platform.stackrox.io/v1alpha1
@@ -271,6 +273,12 @@ acs "https://$CENTRAL/v1/clusters" | jq --arg c "$CLUSTER" '.clusters[] | select
 ```
 
 Expect `HEALTHY` and `auditLogState: {}`. The empty `auditLogState` means no audit-log collection, which is expected on HCP. Each Collector pod runs `collector`, `fact` (the FAM agent) and `compliance` containers, including on the tainted nodes.
+
+> **Note:** If the loop keeps printing "not registered with Central yet", run `oc get securedcluster -n stackrox -o yaml`. If its conditions say init-bundle secrets are missing, the CRS step did not create `cluster-registration-secret`. Re-run that step, then make the operator retry right away instead of waiting out its backoff:
+>
+> ```bash
+> oc annotate securedcluster stackrox-secured-cluster-services -n stackrox reconcile-trigger="$(date +%s)" --overwrite
+> ```
 
 ### 1.6 Add detection policies for this scenario
 
