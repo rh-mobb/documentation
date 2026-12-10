@@ -111,8 +111,13 @@ rosa create machinepool -c $CLUSTER --name acs --replicas 2 --instance-type m5.2
 ### 1.3 Create an evidence bucket with Object Lock
 
 ```bash
-aws s3api create-bucket --bucket $BUCKET --region $REGION \
-  --create-bucket-configuration LocationConstraint=$REGION --object-lock-enabled-for-bucket
+# S3 rejects a LocationConstraint of us-east-1, so only pass it for other regions
+if [ "$REGION" = "us-east-1" ]; then
+  aws s3api create-bucket --bucket $BUCKET --region $REGION --object-lock-enabled-for-bucket
+else
+  aws s3api create-bucket --bucket $BUCKET --region $REGION \
+    --create-bucket-configuration LocationConstraint=$REGION --object-lock-enabled-for-bucket
+fi
 aws s3api put-public-access-block --bucket $BUCKET --public-access-block-configuration \
   BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
 aws s3api put-bucket-encryption --bucket $BUCKET --server-side-encryption-configuration \
@@ -122,8 +127,6 @@ aws s3api put-object-lock-configuration --bucket $BUCKET --object-lock-configura
 # Deny the cluster's own roles
 aws s3api put-bucket-policy --bucket $BUCKET --policy "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::$BUCKET\",\"arn:aws:s3:::$BUCKET/*\"],\"Condition\":{\"ArnLike\":{\"aws:PrincipalArn\":[\"arn:aws:iam::${ACCOUNT}:role/$CLUSTER-*\",\"arn:aws:iam::${ACCOUNT}:role/${VICTIM_ROLE}\"]}}}]}"
 ```
-
-> **Note:** In `us-east-1`, remove `--create-bucket-configuration LocationConstraint=$REGION` from the first command; S3 rejects that constraint for `us-east-1`.
 
 For real investigations, put the bucket in a **separate AWS account** and use `COMPLIANCE` mode. Governance mode with 1-day retention keeps this test easy to clean up.
 
