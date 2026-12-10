@@ -1171,7 +1171,8 @@ The remaining checks were one-off tests that disrupt the cluster, so they aren't
 | Kubelet checkpoint API | ✅ Works through `nodes/proxy` once the API server is granted `nodes/checkpoint` (KB 7008477). Memory, process tree, sockets and environment captured; the container keeps running. |
 | Containers with live TCP connections | ⚠️ Checkpoint fails until the sockets are closed with `ss -K`. Capture socket state first. |
 | Checkpoint file diff | ⚠️ Misses modified files. Also collect the node overlay `upperdir`. |
-| Node memory (AVML/LiME) | ❌ Not available on ROSA HCP. The AWS SSM agent can't be installed on RHCOS nodes ([KB 7010808](https://access.redhat.com/solutions/7010808)), and LiME is an unsupported third-party kernel module. Use kubelet checkpointing for container memory. |
+| Node memory (AVML) | ✅ Works from a privileged pod, without the AWS SSM agent (which can't be installed on RHCOS nodes, [KB 7010808](https://access.redhat.com/solutions/7010808)). A 16 GiB node took 42 s and produced a 7.3 GB compressed dump. Write it to a PVC, not the node's disk. |
+| Node memory (LiME) | ❌ Needs a third-party kernel module, which isn't supported on RHCOS. Use AVML for the whole node, or kubelet checkpointing for one container. |
 | Isolation | ✅ NetworkPolicy and relabel cut C2; the pod survives and probes keep passing. |
 | Volume, image, logs, node journal | ✅ All work. Cross-namespace volume analysis needs a static snapshot import and an `spc_t` reader. |
 | Control-plane audit (RHACS) | ❌ RHACS audit-log policies don't work on HCP. Use forwarded logs in your SIEM. |
@@ -1211,6 +1212,7 @@ aws s3api delete-bucket --bucket $BUCKET
 
 * [Red Hat KB 7008477: Forensic container checkpointing in OpenShift Container Platform 4](https://access.redhat.com/solutions/7008477)
 * [Red Hat KB 7010808: AWS SSM agent - System Manager on OpenShift ROSA Nodes](https://access.redhat.com/solutions/7010808)
+* [AVML](https://github.com/microsoft/avml)
 * [Kubernetes: Kubelet Checkpoint API](https://kubernetes.io/docs/reference/node/kubelet-checkpoint-api/)
 * [checkpointctl](https://github.com/checkpoint-restore/checkpointctl)
 * [RHACS 5.0 documentation](https://docs.redhat.com/en/documentation/red_hat_advanced_cluster_security_for_kubernetes/5.0)
