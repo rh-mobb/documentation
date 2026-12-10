@@ -722,7 +722,14 @@ The IMDS probe returned `imds=000` (timeout). Pods on this ROSA HCP cluster coul
 
 ## 5. Detect with RHACS
 
-Open RHACS (`https://$CENTRAL`, user `admin`) and go to **Violations → User Workloads → Active**. The test namespaces are user workloads. **Platform** holds OpenShift and RHACS namespaces, **Nodes** holds node file-activity violations, and **All Violations** shows everything.
+Print the RHACS console URL and the `admin` password:
+
+```bash
+echo "URL:      https://$CENTRAL"
+echo "Password: $ACS_PW"
+```
+
+Open the URL in a browser and log in with username `admin` and that password. The certificate is self-signed, so accept the browser warning. Then go to **Violations → User Workloads → Active**. The test namespaces are user workloads. **Platform** holds OpenShift and RHACS namespaces, **Nodes** holds node file-activity violations, and **All Violations** shows everything.
 
 ![User workload violations](images/violations-list.png)
 
