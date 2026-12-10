@@ -262,7 +262,9 @@ Wait for the cluster to register and report healthy (about 3 minutes in this tes
 
 ```bash
 for i in $(seq 60); do
-  acs "https://$CENTRAL/v1/clusters" | jq -e --arg c "$CLUSTER" '.clusters[] | select(.name == $c and .healthStatus.overallHealthStatus == "HEALTHY")' >/dev/null && break
+  STATUS=$(acs "https://$CENTRAL/v1/clusters" | jq -r --arg c "$CLUSTER" '.clusters[] | select(.name == $c) | .healthStatus | "overall=\(.overallHealthStatus) sensor=\(.sensorHealthStatus) collector=\(.collectorHealthStatus) admission=\(.admissionControlHealthStatus)"')
+  echo "$(date +%T) [$i/60] ${STATUS:-$CLUSTER not registered with Central yet}"
+  [[ $STATUS == overall=HEALTHY* ]] && break
   sleep 15
 done
 acs "https://$CENTRAL/v1/clusters" | jq --arg c "$CLUSTER" '.clusters[] | select(.name == $c) | {name, health: .healthStatus.overallHealthStatus, auditLogState}'
