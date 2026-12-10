@@ -358,6 +358,8 @@ checkpoint(){ curl -sk -X POST -H "Authorization: Bearer $(oc whoami -t)" \
 
 ## 2. Deploy the test workloads
 
+> **Important: deploying these workloads starts a 1-hour wait.** RHACS spends the first hour after a deployment learning its normal processes, then locks the baseline. Only processes that run *after* the lock raise **Unauthorized Process Execution** violations. Don't start [section 4](#4-simulate-the-attack) until the wait loop at the end of this section prints `All baselines locked`. Until then, don't run `oc exec`, `oc rsh` or `oc debug` against the victim pods, because anything you run there is learned as normal. [Section 3](#3-optional-test-checkpointing-before-the-incident) is safe to do while you wait.
+
 The test uses these workloads:
 
 * `victim-a`: Python app with a canary secret (env var and file), a persistent connection to a "C2" service, and a projected AWS web-identity token
@@ -620,13 +622,42 @@ oc logs -n forensics-victim deploy/victim-a     # "c2 connected"
 
 ### Wait for the process baselines to lock
 
-RHACS learns each deployment's normal processes for 1 hour and then locks the baseline (`autoLock`). **Don't exec into the workloads during that hour**: anything you run is learned as normal, and the attack's shell would then go unflagged. Check the lock time:
+RHACS learns each deployment's normal processes for 1 hour and then locks the baseline (`autoLock`). **Don't exec into the workloads during that hour**: anything you run is learned as normal, and the attack's shell would then go unflagged.
+
+Run this loop right after the workloads are deployed. It checks every victim container's baseline every 5 minutes, prints when each one locks, and exits only when all of them are locked:
 
 ```bash
-CID=$(acs "https://$CENTRAL/v1/clusters" | jq -r '.clusters[0].id')
-DID=$(acs "https://$CENTRAL/v1/deploymentswithprocessinfo?query=Deployment:victim-a%2BNamespace:forensics-victim" | jq -r '.deployments[0].deployment.id')
-acs "https://$CENTRAL/v1/processbaselines/key?key.deploymentId=$DID&key.containerName=app&key.clusterId=$CID&key.namespace=forensics-victim" \
-  | jq '{elements: [.elements[].element.processName], userLockedTimestamp}'
+CID=$(acs "https://$CENTRAL/v1/clusters" | jq -r --arg c "$CLUSTER" '.clusters[] | select(.name == $c) | .id')
+while true; do
+  PENDING=0; NOW=$(date -u +%FT%TZ)
+  for d in victim-a victim-b victim-c victim-d victim-e victim-f; do
+    DID=$(acs "https://$CENTRAL/v1/deploymentswithprocessinfo?query=Deployment:$d%2BNamespace:$NSV" | jq -r '.deployments[0].deployment.id')
+    for c in $(oc get deploy $d -n $NSV -o jsonpath='{.spec.template.spec.containers[*].name}'); do
+      LOCK=$(acs "https://$CENTRAL/v1/processbaselines/key?key.deploymentId=$DID&key.containerName=$c&key.clusterId=$CID&key.namespace=$NSV" \
+        | jq -r '.userLockedTimestamp // .stackRoxLockedTimestamp // empty')
+      if [[ -z "$LOCK" || "$NOW" < "$LOCK" ]]; then
+        PENDING=$((PENDING + 1)); echo "  $d/$c: learning, locks at ${LOCK:-unknown}"
+      else
+        echo "  $d/$c: locked"
+      fi
+    done
+  done
+  [ $PENDING -eq 0 ] && { echo "All baselines locked. You can start section 4."; break; }
+  echo "$(date +%T) $PENDING baseline(s) still learning; checking again in 5 minutes"; echo
+  sleep 300
+done
+```
+
+Example output while you wait, and at the end:
+
+```
+  victim-a/app: learning, locks at 2026-12-10T20:30:56.744508660Z
+  victim-b/app: learning, locks at 2026-12-10T20:31:02.546138880Z
+  ...
+14:42:10 7 baseline(s) still learning; checking again in 5 minutes
+...
+  victim-f/app: locked
+All baselines locked. You can start section 4.
 ```
 
 > **Note:** The 1-hour wait is only needed because this test installs RHACS and deploys the workloads just before the attack. In production, enable baseline auto-lock when you set up RHACS (`autoLock` is `Disabled` by default), so established workloads already have locked baselines when an incident happens. Enabling it later doesn't lock baselines that already finished their observation period; lock those in **Risk → Process discovery**. A workload deployed less than an hour before an attack is still being observed and isn't covered yet.
@@ -659,7 +690,7 @@ Measured results:
 
 ## 4. Simulate the attack
 
-Run this phase after the baselines lock.
+> **Stop:** only start this section after the wait loop in [section 2](#2-deploy-the-test-workloads) prints `All baselines locked`, about 1 hour after you deployed the workloads. If you start earlier, the attack's commands are learned as part of the baseline and [section 5](#5-detect-with-rhacs) shows no **Unauthorized Process Execution** violations. To recover, delete the victim deployments, re-run the deploy step in section 2 and wait again. New deployments start with fresh baselines.
 
 ### 4.1 Steal tokens from the node filesystem
 
