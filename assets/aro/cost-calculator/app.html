@@ -548,10 +548,34 @@
       const active = el.controlPlaneAdvanced.checked
         ? el.controlPlaneSku.value
         : recommended;
-      el.controlPlaneSummary.innerHTML =
-        `Standard architecture uses 3 control plane nodes at <strong>${active}</strong> (chosen at cluster creation; not resized automatically). ` +
-        `Recommended for ${workerCount} workers across all pools: <strong>${recommended}</strong>. ` +
-        `<a href="https://learn.microsoft.com/en-us/azure/openshift/howto-large-clusters" target="_blank" rel="noopener noreferrer">Large cluster guidance</a>.`;
+      const summary = el.controlPlaneSummary;
+      summary.replaceChildren();
+
+      summary.append(
+        document.createTextNode("Standard architecture uses 3 control plane nodes at ")
+      );
+      const activeStrong = document.createElement("strong");
+      activeStrong.textContent = active;
+      summary.append(activeStrong);
+      summary.append(
+        document.createTextNode(
+          " (chosen at cluster creation; not resized automatically). Recommended for "
+        ),
+        document.createTextNode(String(workerCount)),
+        document.createTextNode(" workers across all pools: ")
+      );
+      const recommendedStrong = document.createElement("strong");
+      recommendedStrong.textContent = recommended;
+      summary.append(recommendedStrong);
+      summary.append(document.createTextNode(". "));
+
+      const guidanceLink = document.createElement("a");
+      guidanceLink.href =
+        "https://learn.microsoft.com/en-us/azure/openshift/howto-large-clusters";
+      guidanceLink.target = "_blank";
+      guidanceLink.rel = "noopener noreferrer";
+      guidanceLink.textContent = "Large cluster guidance";
+      summary.append(guidanceLink, document.createTextNode("."));
     }
 
     function readInput() {
