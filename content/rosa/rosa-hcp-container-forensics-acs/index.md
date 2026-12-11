@@ -773,23 +773,59 @@ Within about a minute (about 40 seconds in testing), RHACS raised the following,
 
 The custom file-activity policy also fires on `victim-b` when it starts, before any attack, because the JVM creates `/tmp/hsperfdata_*`. Exclude that path if you reuse the policy.
 
-![Unauthorized processes in victim-a](images/attacker-process-list.png)
+Each violation opens to the same layout. Click a row in the violations list to open it, then read the **Violation events** on the **Violation** tab. The **Deployment** and **Policy** tabs show what was affected and which rule fired. The rest of this section walks through the violations worth opening.
 
-**Risk → victim-a → Process discovery** shows the deployment's full process history and Event Timeline. Every binary outside the locked baseline is flagged. Only `/opt/app-root/bin/python` is in the baseline, so the attacker's in-memory `python` payload isn't flagged:
+### Unauthorized Process Execution (`victim-a`)
 
-![Process discovery: anomalous processes flagged against the locked baseline](images/process-discovery.png)
+**To open it:** in **Violations → User Workloads**, click **Unauthorized Process Execution** in the `victim-a` row.
 
-![Shell spawned by the Java application, including the IMDS probe](images/java-sh-rce-lineage.png)
+Each binary that ran outside the locked baseline is listed with its container ID, user ID, time and full arguments. This is the most complete record of what the attacker ran inside the container:
 
-![Exec requests with full command text and the requesting user](images/exec-command-text.png)
+![Unauthorized Process Execution in victim-a: every binary outside the baseline, with arguments and UID](images/attacker-process-list.png)
 
-![Service account token read detected by the custom policy](images/token-theft-rule.png)
+### Process discovery (`victim-a`)
 
-File Activity Monitoring reported the implant creation, its permission change and the web shell:
+**To open it:** go to **Risk**, click `victim-a` in the **User Workloads** list, then open the **Process discovery** tab.
 
-![File activity in the container](images/fam-container.png)
+The **Event Timeline** at the top counts policy violations, process activities and restarts. **History of Running Processes** lists every binary the deployment has run; the ones outside the baseline are outlined in red with a warning icon. **Spec Container Baselines** at the bottom shows the locked baseline (`/opt/app-root/bin/python` only). The attacker's in-memory payload also ran as `python`, so it is not flagged:
 
-**Node file activity** is reported only for changes made by **host processes**, not by pods. To simulate an administrator's SSH session, run a transient systemd unit on the node:
+![Process discovery for victim-a: processes outside the locked baseline are flagged in red](images/process-discovery.png)
+
+### Shell Spawned by Java Application (`victim-b`)
+
+**To open it:** in **Violations → User Workloads**, click **Shell Spawned by Java Application** in the `victim-b` row.
+
+This is the remote code execution against the Java app. The arguments show the attacker's command, including the IMDS probe to `169.254.169.254`:
+
+![Shell Spawned by Java Application in victim-b, including the IMDS probe in the arguments](images/java-sh-rce-lineage.png)
+
+### Kubernetes Actions: Exec into Pod (`victim-a`)
+
+**To open it:** in **Violations → User Workloads**, click **Kubernetes Actions: Exec into Pod** in the `victim-a` row.
+
+One event per `oc exec`, with the full command text, the pod and container, and the user and groups that made the request. This is how you tie the activity to an identity. It also shows the failed attempts (`/tmp/does-not-exist`, `/tmp/noexec.sh`) that produce no process events:
+
+![Exec into Pod in victim-a: full command text and the requesting user for each exec](images/exec-command-text.png)
+
+### Custom policy: SA token path in process args (`victim-a`)
+
+**To open it:** in **Violations → User Workloads**, click **FG: SA token path in process args** in the `victim-a` row. The screenshot was taken with an earlier name for the same policy.
+
+The custom policy from [step 1.6](#16-add-detection-policies-for-this-scenario) caught the attacker reading the service account token and using it with `curl`:
+
+![Custom policy: service account token read and used with curl in victim-a](images/token-theft-rule.png)
+
+### Custom policy: file change in app writable paths (`victim-a`)
+
+**To open it:** in **Violations → User Workloads**, click **FG: file change in app writable paths** in the `victim-a` row. The screenshot was taken with an earlier name for the same policy.
+
+File Activity Monitoring reported the implant being created, its permission change to `0755`, and the web shell `shell.py`, each with the process that made the change:
+
+![File activity in victim-a: implant created, permission changed, web shell created](images/fam-container.png)
+
+### Node file activity
+
+Node file activity is reported only for changes made by **host processes**, not by pods. To simulate an administrator's SSH session, run a transient systemd unit on the node:
 
 ```bash
 C=$(collector_up $NODE)   # recreates the collector if it has exited
