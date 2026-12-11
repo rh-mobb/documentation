@@ -1194,7 +1194,7 @@ The screenshots below come from these one-off tests. The policies were created b
 
 #### Responder blocked by a deploy-time policy
 
-**To open it:** go to **Violations → User Workloads**, open the **Attempted** tab, then click the privileged-pod policy in the row for the `oc debug` pod (named `<node>-debug-<suffix>`).
+This scenario is not in your cluster unless you create the policy. To reproduce it: create a **deploy-time** policy matching **Privileged Container = true**, with **Response: Enforce**, scoped to the `forensics-tools` namespace, then run `oc debug node/$NODE --to-namespace=forensics-tools -- true`. The blocked pod then appears under **Violations → User Workloads → Attempted** as the `<node>-debug-<suffix>` pod. Delete the policy afterwards, because it also blocks `collector_up`.
 
 This shows enforcement turned against your own responders. `oc debug node` creates a privileged pod, and the deploy-time policy blocked it with the event `Container 'container-00' is privileged`:
 
@@ -1206,7 +1206,7 @@ Open the **Policy** tab of the same violation to see the rule that did it. The *
 
 #### Kill-pod
 
-**To open it:** go to **Violations → User Workloads**, open the **Resolved** tab, then click the kill-pod policy in the `victim-a` row. Killed pods are resolved immediately, so the violation never appears under **Active**.
+This scenario is not in your cluster unless you create the policy. To reproduce it: create a **runtime** policy on an unexpected process with **Response: Enforce → Kill Pod**, scoped to `forensics-victim`, then re-run an attack exec. The violation lands under **Violations → User Workloads → Resolved**, in the `victim-a` row — killed pods are resolved immediately, so it never appears under **Active**.
 
 The **Violation** tab still lists the processes that triggered it, with their arguments and user ID. This alert is all that's left: the pod, its memory and its writable layer were destroyed:
 
@@ -1218,7 +1218,7 @@ The **Enforcement** tab of the same violation confirms that **Kill Pod** was app
 
 #### Network flows
 
-**To open it:** go to **Violations → User Workloads**, then click **Unauthorized Network Flow** in the `victim-c` row.
+This scenario is not in your cluster unless you create the policy. To reproduce it: create a policy on **Unexpected Network Flow Detected**, then generate traffic that isn't in `victim-c`'s network baseline. The violation appears under **Violations → User Workloads**, in the `victim-c` row.
 
 Each event shows a connection that wasn't in the deployment's network baseline, with the source, destination, port and protocol. Here `victim-c` connected to `victim-b` on port 8080 and to `c2-sim` on port 4444. The alert was raised, but the pod wasn't killed:
 
