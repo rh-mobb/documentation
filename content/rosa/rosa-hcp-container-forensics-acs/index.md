@@ -762,7 +762,9 @@ echo "Password: $ACS_PW"
 
 Open the URL in a browser and log in with username `admin` and that password. The certificate is self-signed, so accept the browser warning. Then go to **Violations → User Workloads → Active**. The test namespaces are user workloads. **Platform** holds OpenShift and RHACS namespaces, **Nodes** holds node file-activity violations, and **All Violations** shows everything.
 
-![User workload violations](images/violations-list.png)
+The list has one row per policy and affected entity, with its severity, lifecycle stage and time. This is your starting point: click a policy name to open that violation. The collector pods in `forensics-tools` also show up here, because your own responder activity triggers the same policies:
+
+![Violations → User Workloads → Active: one row per policy and entity](images/violations-list.png)
 
 Within about a minute (about 40 seconds in testing), RHACS raised the following, each with full process details (path, arguments, UID, parent process and time):
 - **Unauthorized Process Execution**, for every new binary after the baseline locked
@@ -834,9 +836,11 @@ sleep 60   # let the FAM host scan (every 30 s) pick up the inode
 hostx $C 'systemd-run --wait --quiet sh -c "echo v2 >> /etc/ft-canary.conf; rm -f /etc/ft-canary.conf"'
 ```
 
-The alert appears under **Violations → Nodes**:
+**To open it:** go to **Violations → Nodes**, then click **FG: node canary file change** in the row for your node.
 
-![Node file activity under Violations → Nodes](images/fam-node.png)
+Each file operation on the canary is listed with the node's hostname, the path, and the process and UID that made the change (here `sh` running as root, UID 0). This is how you see changes an administrator or attacker made directly on the node:
+
+![Violations → Nodes: FG: node canary file change, with the file operation, path and process](images/fam-node.png)
 
 > **Important:** The same edits made from a privileged pod with `chroot /host` were **not** reported as node events. RHACS attributes them to the pod, so cover privileged pods with deployment-source file policies or process detection.
 
@@ -1161,7 +1165,11 @@ acs "https://$CENTRAL/v1/alerts?query=Violation%20State%3AAttempted" \
   | jq -r --arg c "$CENTRAL" '.alerts[] | "\(.policy.name) | \(.deployment.name) | https://\($c)/main/violations/\(.id)"'
 ```
 
-![Blocked exec, under Violations → Attempted](images/blocked-exec-inline.png)
+**To open it in the console:** go to **Violations → User Workloads**, open the **Attempted** tab, then click **FG: block exec in forensics-victim** in the `victim-b` row.
+
+The state is **Attempted**, which means RHACS blocked the request instead of just alerting. Each event shows the blocked command, the pod and container, and the user and groups that tried it. The **Enforcement** tab confirms the action RHACS took:
+
+![Violations → User Workloads → Attempted: the blocked exec, with the command and requesting user](images/blocked-exec-inline.png)
 
 The policy blocks every `oc exec` into the namespace, including your own, so remove it after the test:
 
@@ -1182,23 +1190,45 @@ The remaining checks were one-off tests that disrupt the cluster, so they aren't
 
 > **Note:** Deploy-time blocking needs the `SCALE_TO_ZERO_ENFORCEMENT` and `UNSATISFIABLE_NODE_CONSTRAINT_ENFORCEMENT` actions, which are what the UI sets. Policy scope labels match **Deployment** labels, not pod-template labels.
 
-**Responder blocked by a deploy-time policy:**
+The screenshots below come from these one-off tests. The policies were created by hand for each test, so their names (`FT ACS-…`) won't match anything in your cluster unless you recreate them. Your own policies appear under whatever name you give them.
 
-![oc debug node blocked by a privileged-pod policy](images/responder-debug-pod-blocked.png)
+#### Responder blocked by a deploy-time policy
 
-![The deploy-time policy that blocked it](images/responder-debug-pod-blocked-policy.png)
+**To open it:** go to **Violations → User Workloads**, open the **Attempted** tab, then click the privileged-pod policy in the row for the `oc debug` pod (named `<node>-debug-<suffix>`).
 
-**Kill-pod:**
+This shows enforcement turned against your own responders. `oc debug node` creates a privileged pod, and the deploy-time policy blocked it with the event `Container 'container-00' is privileged`:
 
-![Kill-pod alert: process events survive, the container does not](images/kill-pod-record.png)
+![Attempted violation: the oc debug node pod blocked because its container is privileged](images/responder-debug-pod-blocked.png)
 
-![Enforcement tab: "Kill Pod" applied](images/kill-pod-enforcement.png)
+Open the **Policy** tab of the same violation to see the rule that did it. The **Policy behavior** panel shows a **Deploy** lifecycle stage with **Response: Enforce**, and **Policy resources** shows it was scoped to the `forensics-tools` namespace:
 
-**Network flows:**
+![Policy tab: deploy-time enforcement of the privileged-container rule, scoped to forensics-tools](images/responder-debug-pod-blocked-policy.png)
 
-![Unexpected network flows](images/unexpected-network-flow.png)
+#### Kill-pod
 
-![Network graph](images/network-graph.png)
+**To open it:** go to **Violations → User Workloads**, open the **Resolved** tab, then click the kill-pod policy in the `victim-a` row. Killed pods are resolved immediately, so the violation never appears under **Active**.
+
+The **Violation** tab still lists the processes that triggered it, with their arguments and user ID. This alert is all that's left: the pod, its memory and its writable layer were destroyed:
+
+![Resolved kill-pod violation in victim-a: the process events survive, the container does not](images/kill-pod-record.png)
+
+The **Enforcement** tab of the same violation confirms that **Kill Pod** was applied:
+
+![Enforcement tab: "Kill Pod" has been applied once](images/kill-pod-enforcement.png)
+
+#### Network flows
+
+**To open it:** go to **Violations → User Workloads**, then click **Unauthorized Network Flow** in the `victim-c` row.
+
+Each event shows a connection that wasn't in the deployment's network baseline, with the source, destination, port and protocol. Here `victim-c` connected to `victim-b` on port 8080 and to `c2-sim` on port 4444. The alert was raised, but the pod wasn't killed:
+
+![Unauthorized Network Flow in victim-c: unexpected connections to victim-b and c2-sim](images/unexpected-network-flow.png)
+
+**To open it:** go to **Network → Network Graph**. Select your cluster in the **CL** menu, then select the `forensics-victim` and `forensics-c2` namespaces in the **NS** menu.
+
+The graph draws each deployment and the flows between them. `victim-c` carries a violation badge. Traffic to and from outside the cluster is grouped under a single **External Entities** node, so you can't see individual external peers here. The screenshot was taken on a different test cluster, so the cluster name differs:
+
+![Network → Network Graph: the victim and C2 deployments, with external traffic grouped as External Entities](images/network-graph.png)
 
 ## Findings
 
