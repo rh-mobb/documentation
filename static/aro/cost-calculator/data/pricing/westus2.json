@@ -1,0 +1,2096 @@
+{
+  "region": "westus2",
+  "byInstanceType": {
+    "Standard_D128ads_v7": {
+      "onDemandHourly": 7.296,
+      "vcpus": 128,
+      "memoryGiB": 512
+    },
+    "Standard_D128alds_v7": {
+      "onDemandHourly": 6.093,
+      "vcpus": 128,
+      "memoryGiB": 256
+    },
+    "Standard_D128als_v7": {
+      "onDemandHourly": 5.146,
+      "vcpus": 128,
+      "memoryGiB": 256
+    },
+    "Standard_D128as_v7": {
+      "onDemandHourly": 5.811,
+      "vcpus": 128,
+      "memoryGiB": 512
+    },
+    "Standard_D128ds_v6": {
+      "onDemandHourly": 7.973,
+      "vcpus": 128,
+      "memoryGiB": 512
+    },
+    "Standard_D128lds_v6": {
+      "onDemandHourly": 7.06,
+      "vcpus": 128,
+      "memoryGiB": 256
+    },
+    "Standard_D128ls_v6": {
+      "onDemandHourly": 5.713,
+      "vcpus": 128,
+      "memoryGiB": 256
+    },
+    "Standard_D128s_v6": {
+      "onDemandHourly": 6.451,
+      "vcpus": 128,
+      "memoryGiB": 512
+    },
+    "Standard_D128s_v7": {
+      "onDemandHourly": 8.467,
+      "vcpus": 128,
+      "memoryGiB": 512
+    },
+    "Standard_D16ads_v5": {
+      "onDemandHourly": 0.824,
+      "vcpus": 16,
+      "memoryGiB": 64
+    },
+    "Standard_D16ads_v6": {
+      "onDemandHourly": 0.912,
+      "vcpus": 16,
+      "memoryGiB": 64
+    },
+    "Standard_D16ads_v7": {
+      "onDemandHourly": 0.912,
+      "vcpus": 16,
+      "memoryGiB": 64
+    },
+    "Standard_D16alds_v6": {
+      "onDemandHourly": 0.762,
+      "vcpus": 16,
+      "memoryGiB": 32
+    },
+    "Standard_D16alds_v7": {
+      "onDemandHourly": 0.762,
+      "vcpus": 16,
+      "memoryGiB": 32
+    },
+    "Standard_D16als_v6": {
+      "onDemandHourly": 0.643,
+      "vcpus": 16,
+      "memoryGiB": 32
+    },
+    "Standard_D16als_v7": {
+      "onDemandHourly": 0.643,
+      "vcpus": 16,
+      "memoryGiB": 32
+    },
+    "Standard_D16as_v4": {
+      "onDemandHourly": 0.768,
+      "vcpus": 16,
+      "memoryGiB": 64
+    },
+    "Standard_D16as_v5": {
+      "onDemandHourly": 0.688,
+      "vcpus": 16,
+      "memoryGiB": 64
+    },
+    "Standard_D16as_v6": {
+      "onDemandHourly": 0.726,
+      "vcpus": 16,
+      "memoryGiB": 64
+    },
+    "Standard_D16as_v7": {
+      "onDemandHourly": 0.726,
+      "vcpus": 16,
+      "memoryGiB": 64
+    },
+    "Standard_D16ds_v5": {
+      "onDemandHourly": 0.904,
+      "vcpus": 16,
+      "memoryGiB": 64
+    },
+    "Standard_D16ds_v6": {
+      "onDemandHourly": 0.997,
+      "vcpus": 16,
+      "memoryGiB": 64
+    },
+    "Standard_D16lds_v5": {
+      "onDemandHourly": 0.768,
+      "vcpus": 16,
+      "memoryGiB": 32
+    },
+    "Standard_D16lds_v6": {
+      "onDemandHourly": 0.883,
+      "vcpus": 16,
+      "memoryGiB": 32
+    },
+    "Standard_D16ls_v5": {
+      "onDemandHourly": 0.68,
+      "vcpus": 16,
+      "memoryGiB": 32
+    },
+    "Standard_D16ls_v6": {
+      "onDemandHourly": 0.714,
+      "vcpus": 16,
+      "memoryGiB": 32
+    },
+    "Standard_D16s_v3": {
+      "onDemandHourly": 0.768,
+      "vcpus": 16,
+      "memoryGiB": 64
+    },
+    "Standard_D16s_v4": {
+      "onDemandHourly": 0.768,
+      "vcpus": 16,
+      "memoryGiB": 64
+    },
+    "Standard_D16s_v5": {
+      "onDemandHourly": 0.768,
+      "vcpus": 16,
+      "memoryGiB": 64
+    },
+    "Standard_D16s_v6": {
+      "onDemandHourly": 0.806,
+      "vcpus": 16,
+      "memoryGiB": 64
+    },
+    "Standard_D16s_v7": {
+      "onDemandHourly": 1.058,
+      "vcpus": 16,
+      "memoryGiB": 64
+    },
+    "Standard_D192ds_v6": {
+      "onDemandHourly": 11.96,
+      "vcpus": 192,
+      "memoryGiB": 768
+    },
+    "Standard_D192s_v6": {
+      "onDemandHourly": 9.677,
+      "vcpus": 192,
+      "memoryGiB": 768
+    },
+    "Standard_D192s_v7": {
+      "onDemandHourly": 12.701,
+      "vcpus": 192,
+      "memoryGiB": 768
+    },
+    "Standard_D32ads_v5": {
+      "onDemandHourly": 1.648,
+      "vcpus": 32,
+      "memoryGiB": 128
+    },
+    "Standard_D32ads_v6": {
+      "onDemandHourly": 1.824,
+      "vcpus": 32,
+      "memoryGiB": 128
+    },
+    "Standard_D32ads_v7": {
+      "onDemandHourly": 1.824,
+      "vcpus": 32,
+      "memoryGiB": 128
+    },
+    "Standard_D32alds_v6": {
+      "onDemandHourly": 1.523,
+      "vcpus": 32,
+      "memoryGiB": 64
+    },
+    "Standard_D32alds_v7": {
+      "onDemandHourly": 1.523,
+      "vcpus": 32,
+      "memoryGiB": 64
+    },
+    "Standard_D32als_v6": {
+      "onDemandHourly": 1.286,
+      "vcpus": 32,
+      "memoryGiB": 64
+    },
+    "Standard_D32als_v7": {
+      "onDemandHourly": 1.286,
+      "vcpus": 32,
+      "memoryGiB": 64
+    },
+    "Standard_D32as_v4": {
+      "onDemandHourly": 1.536,
+      "vcpus": 32,
+      "memoryGiB": 128
+    },
+    "Standard_D32as_v5": {
+      "onDemandHourly": 1.376,
+      "vcpus": 32,
+      "memoryGiB": 128
+    },
+    "Standard_D32as_v6": {
+      "onDemandHourly": 1.453,
+      "vcpus": 32,
+      "memoryGiB": 128
+    },
+    "Standard_D32as_v7": {
+      "onDemandHourly": 1.453,
+      "vcpus": 32,
+      "memoryGiB": 128
+    },
+    "Standard_D32ds_v5": {
+      "onDemandHourly": 1.808,
+      "vcpus": 32,
+      "memoryGiB": 128
+    },
+    "Standard_D32ds_v6": {
+      "onDemandHourly": 1.993,
+      "vcpus": 32,
+      "memoryGiB": 128
+    },
+    "Standard_D32lds_v5": {
+      "onDemandHourly": 1.536,
+      "vcpus": 32,
+      "memoryGiB": 64
+    },
+    "Standard_D32lds_v6": {
+      "onDemandHourly": 1.765,
+      "vcpus": 32,
+      "memoryGiB": 64
+    },
+    "Standard_D32ls_v5": {
+      "onDemandHourly": 1.36,
+      "vcpus": 32,
+      "memoryGiB": 64
+    },
+    "Standard_D32ls_v6": {
+      "onDemandHourly": 1.428,
+      "vcpus": 32,
+      "memoryGiB": 64
+    },
+    "Standard_D32s_v3": {
+      "onDemandHourly": 1.536,
+      "vcpus": 32,
+      "memoryGiB": 128
+    },
+    "Standard_D32s_v4": {
+      "onDemandHourly": 1.536,
+      "vcpus": 32,
+      "memoryGiB": 128
+    },
+    "Standard_D32s_v5": {
+      "onDemandHourly": 1.536,
+      "vcpus": 32,
+      "memoryGiB": 128
+    },
+    "Standard_D32s_v6": {
+      "onDemandHourly": 1.613,
+      "vcpus": 32,
+      "memoryGiB": 128
+    },
+    "Standard_D32s_v7": {
+      "onDemandHourly": 2.117,
+      "vcpus": 32,
+      "memoryGiB": 128
+    },
+    "Standard_D48ads_v5": {
+      "onDemandHourly": 2.472,
+      "vcpus": 48,
+      "memoryGiB": 192
+    },
+    "Standard_D48ads_v6": {
+      "onDemandHourly": 2.736,
+      "vcpus": 48,
+      "memoryGiB": 192
+    },
+    "Standard_D48ads_v7": {
+      "onDemandHourly": 2.736,
+      "vcpus": 48,
+      "memoryGiB": 192
+    },
+    "Standard_D48alds_v6": {
+      "onDemandHourly": 2.285,
+      "vcpus": 48,
+      "memoryGiB": 96
+    },
+    "Standard_D48alds_v7": {
+      "onDemandHourly": 2.285,
+      "vcpus": 48,
+      "memoryGiB": 96
+    },
+    "Standard_D48als_v6": {
+      "onDemandHourly": 1.93,
+      "vcpus": 48,
+      "memoryGiB": 96
+    },
+    "Standard_D48als_v7": {
+      "onDemandHourly": 1.93,
+      "vcpus": 48,
+      "memoryGiB": 96
+    },
+    "Standard_D48as_v4": {
+      "onDemandHourly": 2.304,
+      "vcpus": 48,
+      "memoryGiB": 192
+    },
+    "Standard_D48as_v5": {
+      "onDemandHourly": 2.064,
+      "vcpus": 48,
+      "memoryGiB": 192
+    },
+    "Standard_D48as_v6": {
+      "onDemandHourly": 2.179,
+      "vcpus": 48,
+      "memoryGiB": 192
+    },
+    "Standard_D48as_v7": {
+      "onDemandHourly": 2.179,
+      "vcpus": 48,
+      "memoryGiB": 192
+    },
+    "Standard_D48ds_v5": {
+      "onDemandHourly": 2.712,
+      "vcpus": 48,
+      "memoryGiB": 192
+    },
+    "Standard_D48ds_v6": {
+      "onDemandHourly": 2.99,
+      "vcpus": 48,
+      "memoryGiB": 192
+    },
+    "Standard_D48lds_v5": {
+      "onDemandHourly": 2.304,
+      "vcpus": 48,
+      "memoryGiB": 96
+    },
+    "Standard_D48lds_v6": {
+      "onDemandHourly": 2.648,
+      "vcpus": 48,
+      "memoryGiB": 96
+    },
+    "Standard_D48ls_v5": {
+      "onDemandHourly": 2.04,
+      "vcpus": 48,
+      "memoryGiB": 96
+    },
+    "Standard_D48ls_v6": {
+      "onDemandHourly": 2.142,
+      "vcpus": 48,
+      "memoryGiB": 96
+    },
+    "Standard_D48s_v3": {
+      "onDemandHourly": 2.304,
+      "vcpus": 48,
+      "memoryGiB": 192
+    },
+    "Standard_D48s_v4": {
+      "onDemandHourly": 2.304,
+      "vcpus": 48,
+      "memoryGiB": 192
+    },
+    "Standard_D48s_v5": {
+      "onDemandHourly": 2.304,
+      "vcpus": 48,
+      "memoryGiB": 192
+    },
+    "Standard_D48s_v6": {
+      "onDemandHourly": 2.419,
+      "vcpus": 48,
+      "memoryGiB": 192
+    },
+    "Standard_D48s_v7": {
+      "onDemandHourly": 3.175,
+      "vcpus": 48,
+      "memoryGiB": 192
+    },
+    "Standard_D4ads_v5": {
+      "onDemandHourly": 0.206,
+      "vcpus": 4,
+      "memoryGiB": 16
+    },
+    "Standard_D4ads_v6": {
+      "onDemandHourly": 0.228,
+      "vcpus": 4,
+      "memoryGiB": 16
+    },
+    "Standard_D4ads_v7": {
+      "onDemandHourly": 0.228,
+      "vcpus": 4,
+      "memoryGiB": 16
+    },
+    "Standard_D4alds_v6": {
+      "onDemandHourly": 0.19,
+      "vcpus": 4,
+      "memoryGiB": 8
+    },
+    "Standard_D4alds_v7": {
+      "onDemandHourly": 0.19,
+      "vcpus": 4,
+      "memoryGiB": 8
+    },
+    "Standard_D4als_v6": {
+      "onDemandHourly": 0.161,
+      "vcpus": 4,
+      "memoryGiB": 8
+    },
+    "Standard_D4als_v7": {
+      "onDemandHourly": 0.161,
+      "vcpus": 4,
+      "memoryGiB": 8
+    },
+    "Standard_D4as_v4": {
+      "onDemandHourly": 0.192,
+      "vcpus": 4,
+      "memoryGiB": 16
+    },
+    "Standard_D4as_v5": {
+      "onDemandHourly": 0.172,
+      "vcpus": 4,
+      "memoryGiB": 16
+    },
+    "Standard_D4as_v6": {
+      "onDemandHourly": 0.182,
+      "vcpus": 4,
+      "memoryGiB": 16
+    },
+    "Standard_D4as_v7": {
+      "onDemandHourly": 0.182,
+      "vcpus": 4,
+      "memoryGiB": 16
+    },
+    "Standard_D4ds_v5": {
+      "onDemandHourly": 0.226,
+      "vcpus": 4,
+      "memoryGiB": 16
+    },
+    "Standard_D4ds_v6": {
+      "onDemandHourly": 0.249,
+      "vcpus": 4,
+      "memoryGiB": 16
+    },
+    "Standard_D4lds_v5": {
+      "onDemandHourly": 0.192,
+      "vcpus": 4,
+      "memoryGiB": 8
+    },
+    "Standard_D4lds_v6": {
+      "onDemandHourly": 0.221,
+      "vcpus": 4,
+      "memoryGiB": 8
+    },
+    "Standard_D4ls_v5": {
+      "onDemandHourly": 0.17,
+      "vcpus": 4,
+      "memoryGiB": 8
+    },
+    "Standard_D4ls_v6": {
+      "onDemandHourly": 0.179,
+      "vcpus": 4,
+      "memoryGiB": 8
+    },
+    "Standard_D4s_v3": {
+      "onDemandHourly": 0.192,
+      "vcpus": 4,
+      "memoryGiB": 16
+    },
+    "Standard_D4s_v4": {
+      "onDemandHourly": 0.192,
+      "vcpus": 4,
+      "memoryGiB": 16
+    },
+    "Standard_D4s_v5": {
+      "onDemandHourly": 0.192,
+      "vcpus": 4,
+      "memoryGiB": 16
+    },
+    "Standard_D4s_v6": {
+      "onDemandHourly": 0.202,
+      "vcpus": 4,
+      "memoryGiB": 16
+    },
+    "Standard_D4s_v7": {
+      "onDemandHourly": 0.265,
+      "vcpus": 4,
+      "memoryGiB": 16
+    },
+    "Standard_D64ads_v5": {
+      "onDemandHourly": 3.296,
+      "vcpus": 64,
+      "memoryGiB": 256
+    },
+    "Standard_D64ads_v6": {
+      "onDemandHourly": 3.648,
+      "vcpus": 64,
+      "memoryGiB": 256
+    },
+    "Standard_D64ads_v7": {
+      "onDemandHourly": 3.648,
+      "vcpus": 64,
+      "memoryGiB": 256
+    },
+    "Standard_D64alds_v6": {
+      "onDemandHourly": 3.046,
+      "vcpus": 64,
+      "memoryGiB": 128
+    },
+    "Standard_D64alds_v7": {
+      "onDemandHourly": 3.046,
+      "vcpus": 64,
+      "memoryGiB": 128
+    },
+    "Standard_D64als_v6": {
+      "onDemandHourly": 2.573,
+      "vcpus": 64,
+      "memoryGiB": 128
+    },
+    "Standard_D64als_v7": {
+      "onDemandHourly": 2.573,
+      "vcpus": 64,
+      "memoryGiB": 128
+    },
+    "Standard_D64as_v4": {
+      "onDemandHourly": 3.072,
+      "vcpus": 64,
+      "memoryGiB": 256
+    },
+    "Standard_D64as_v5": {
+      "onDemandHourly": 2.752,
+      "vcpus": 64,
+      "memoryGiB": 256
+    },
+    "Standard_D64as_v6": {
+      "onDemandHourly": 2.906,
+      "vcpus": 64,
+      "memoryGiB": 256
+    },
+    "Standard_D64as_v7": {
+      "onDemandHourly": 2.906,
+      "vcpus": 64,
+      "memoryGiB": 256
+    },
+    "Standard_D64ds_v5": {
+      "onDemandHourly": 3.616,
+      "vcpus": 64,
+      "memoryGiB": 256
+    },
+    "Standard_D64ds_v6": {
+      "onDemandHourly": 3.987,
+      "vcpus": 64,
+      "memoryGiB": 256
+    },
+    "Standard_D64lds_v5": {
+      "onDemandHourly": 3.072,
+      "vcpus": 64,
+      "memoryGiB": 128
+    },
+    "Standard_D64lds_v6": {
+      "onDemandHourly": 3.53,
+      "vcpus": 64,
+      "memoryGiB": 128
+    },
+    "Standard_D64ls_v5": {
+      "onDemandHourly": 2.72,
+      "vcpus": 64,
+      "memoryGiB": 128
+    },
+    "Standard_D64ls_v6": {
+      "onDemandHourly": 2.856,
+      "vcpus": 64,
+      "memoryGiB": 128
+    },
+    "Standard_D64s_v3": {
+      "onDemandHourly": 3.072,
+      "vcpus": 64,
+      "memoryGiB": 256
+    },
+    "Standard_D64s_v4": {
+      "onDemandHourly": 3.072,
+      "vcpus": 64,
+      "memoryGiB": 256
+    },
+    "Standard_D64s_v5": {
+      "onDemandHourly": 3.072,
+      "vcpus": 64,
+      "memoryGiB": 256
+    },
+    "Standard_D64s_v6": {
+      "onDemandHourly": 3.226,
+      "vcpus": 64,
+      "memoryGiB": 256
+    },
+    "Standard_D64s_v7": {
+      "onDemandHourly": 4.234,
+      "vcpus": 64,
+      "memoryGiB": 256
+    },
+    "Standard_D8ads_v5": {
+      "onDemandHourly": 0.412,
+      "vcpus": 8,
+      "memoryGiB": 32
+    },
+    "Standard_D8ads_v6": {
+      "onDemandHourly": 0.456,
+      "vcpus": 8,
+      "memoryGiB": 32
+    },
+    "Standard_D8ads_v7": {
+      "onDemandHourly": 0.456,
+      "vcpus": 8,
+      "memoryGiB": 32
+    },
+    "Standard_D8alds_v6": {
+      "onDemandHourly": 0.381,
+      "vcpus": 8,
+      "memoryGiB": 16
+    },
+    "Standard_D8alds_v7": {
+      "onDemandHourly": 0.381,
+      "vcpus": 8,
+      "memoryGiB": 16
+    },
+    "Standard_D8als_v6": {
+      "onDemandHourly": 0.322,
+      "vcpus": 8,
+      "memoryGiB": 16
+    },
+    "Standard_D8als_v7": {
+      "onDemandHourly": 0.322,
+      "vcpus": 8,
+      "memoryGiB": 16
+    },
+    "Standard_D8as_v4": {
+      "onDemandHourly": 0.384,
+      "vcpus": 8,
+      "memoryGiB": 32
+    },
+    "Standard_D8as_v5": {
+      "onDemandHourly": 0.344,
+      "vcpus": 8,
+      "memoryGiB": 32
+    },
+    "Standard_D8as_v6": {
+      "onDemandHourly": 0.363,
+      "vcpus": 8,
+      "memoryGiB": 32
+    },
+    "Standard_D8as_v7": {
+      "onDemandHourly": 0.363,
+      "vcpus": 8,
+      "memoryGiB": 32
+    },
+    "Standard_D8ds_v5": {
+      "onDemandHourly": 0.452,
+      "vcpus": 8,
+      "memoryGiB": 32
+    },
+    "Standard_D8ds_v6": {
+      "onDemandHourly": 0.498,
+      "vcpus": 8,
+      "memoryGiB": 32
+    },
+    "Standard_D8lds_v5": {
+      "onDemandHourly": 0.384,
+      "vcpus": 8,
+      "memoryGiB": 16
+    },
+    "Standard_D8lds_v6": {
+      "onDemandHourly": 0.441,
+      "vcpus": 8,
+      "memoryGiB": 16
+    },
+    "Standard_D8ls_v5": {
+      "onDemandHourly": 0.34,
+      "vcpus": 8,
+      "memoryGiB": 16
+    },
+    "Standard_D8ls_v6": {
+      "onDemandHourly": 0.357,
+      "vcpus": 8,
+      "memoryGiB": 16
+    },
+    "Standard_D8s_v3": {
+      "onDemandHourly": 0.384,
+      "vcpus": 8,
+      "memoryGiB": 32
+    },
+    "Standard_D8s_v4": {
+      "onDemandHourly": 0.384,
+      "vcpus": 8,
+      "memoryGiB": 32
+    },
+    "Standard_D8s_v5": {
+      "onDemandHourly": 0.384,
+      "vcpus": 8,
+      "memoryGiB": 32
+    },
+    "Standard_D8s_v6": {
+      "onDemandHourly": 0.403,
+      "vcpus": 8,
+      "memoryGiB": 32
+    },
+    "Standard_D8s_v7": {
+      "onDemandHourly": 0.529,
+      "vcpus": 8,
+      "memoryGiB": 32
+    },
+    "Standard_D96ads_v5": {
+      "onDemandHourly": 4.944,
+      "vcpus": 96,
+      "memoryGiB": 384
+    },
+    "Standard_D96ads_v6": {
+      "onDemandHourly": 5.472,
+      "vcpus": 96,
+      "memoryGiB": 384
+    },
+    "Standard_D96ads_v7": {
+      "onDemandHourly": 5.472,
+      "vcpus": 96,
+      "memoryGiB": 384
+    },
+    "Standard_D96alds_v6": {
+      "onDemandHourly": 4.57,
+      "vcpus": 96,
+      "memoryGiB": 192
+    },
+    "Standard_D96alds_v7": {
+      "onDemandHourly": 4.57,
+      "vcpus": 96,
+      "memoryGiB": 192
+    },
+    "Standard_D96als_v6": {
+      "onDemandHourly": 3.859,
+      "vcpus": 96,
+      "memoryGiB": 192
+    },
+    "Standard_D96als_v7": {
+      "onDemandHourly": 3.859,
+      "vcpus": 96,
+      "memoryGiB": 192
+    },
+    "Standard_D96as_v4": {
+      "onDemandHourly": 4.608,
+      "vcpus": 96,
+      "memoryGiB": 384
+    },
+    "Standard_D96as_v5": {
+      "onDemandHourly": 4.128,
+      "vcpus": 96,
+      "memoryGiB": 384
+    },
+    "Standard_D96as_v6": {
+      "onDemandHourly": 4.358,
+      "vcpus": 96,
+      "memoryGiB": 384
+    },
+    "Standard_D96as_v7": {
+      "onDemandHourly": 4.358,
+      "vcpus": 96,
+      "memoryGiB": 384
+    },
+    "Standard_D96ds_v5": {
+      "onDemandHourly": 5.424,
+      "vcpus": 96,
+      "memoryGiB": 384
+    },
+    "Standard_D96ds_v6": {
+      "onDemandHourly": 5.98,
+      "vcpus": 96,
+      "memoryGiB": 384
+    },
+    "Standard_D96lds_v5": {
+      "onDemandHourly": 4.608,
+      "vcpus": 96,
+      "memoryGiB": 192
+    },
+    "Standard_D96lds_v6": {
+      "onDemandHourly": 5.295,
+      "vcpus": 96,
+      "memoryGiB": 192
+    },
+    "Standard_D96ls_v5": {
+      "onDemandHourly": 4.08,
+      "vcpus": 96,
+      "memoryGiB": 192
+    },
+    "Standard_D96ls_v6": {
+      "onDemandHourly": 4.284,
+      "vcpus": 96,
+      "memoryGiB": 192
+    },
+    "Standard_D96s_v5": {
+      "onDemandHourly": 4.608,
+      "vcpus": 96,
+      "memoryGiB": 384
+    },
+    "Standard_D96s_v6": {
+      "onDemandHourly": 4.838,
+      "vcpus": 96,
+      "memoryGiB": 384
+    },
+    "Standard_D96s_v7": {
+      "onDemandHourly": 6.35,
+      "vcpus": 96,
+      "memoryGiB": 384
+    },
+    "Standard_E104ids_v5": {
+      "onDemandHourly": 8.237,
+      "vcpus": 104,
+      "memoryGiB": 672
+    },
+    "Standard_E104is_v5": {
+      "onDemandHourly": 7.207,
+      "vcpus": 104,
+      "memoryGiB": 672
+    },
+    "Standard_E128ads_v7": {
+      "onDemandHourly": 9.293,
+      "vcpus": 128,
+      "memoryGiB": 1024
+    },
+    "Standard_E128as_v7": {
+      "onDemandHourly": 7.629,
+      "vcpus": 128,
+      "memoryGiB": 1024
+    },
+    "Standard_E128ds_v6": {
+      "onDemandHourly": 10.465,
+      "vcpus": 128,
+      "memoryGiB": 1024
+    },
+    "Standard_E128s_v6": {
+      "onDemandHourly": 8.467,
+      "vcpus": 128,
+      "memoryGiB": 1024
+    },
+    "Standard_E128s_v7": {
+      "onDemandHourly": 11.114,
+      "vcpus": 128,
+      "memoryGiB": 1024
+    },
+    "Standard_E16ads_v5": {
+      "onDemandHourly": 1.048,
+      "vcpus": 16,
+      "memoryGiB": 128
+    },
+    "Standard_E16ads_v6": {
+      "onDemandHourly": 1.162,
+      "vcpus": 16,
+      "memoryGiB": 128
+    },
+    "Standard_E16ads_v7": {
+      "onDemandHourly": 1.162,
+      "vcpus": 16,
+      "memoryGiB": 128
+    },
+    "Standard_E16as_v4": {
+      "onDemandHourly": 1.008,
+      "vcpus": 16,
+      "memoryGiB": 128
+    },
+    "Standard_E16as_v5": {
+      "onDemandHourly": 0.904,
+      "vcpus": 16,
+      "memoryGiB": 128
+    },
+    "Standard_E16as_v6": {
+      "onDemandHourly": 0.954,
+      "vcpus": 16,
+      "memoryGiB": 128
+    },
+    "Standard_E16as_v7": {
+      "onDemandHourly": 0.954,
+      "vcpus": 16,
+      "memoryGiB": 128
+    },
+    "Standard_E16bds_v5": {
+      "onDemandHourly": 1.336,
+      "vcpus": 16,
+      "memoryGiB": 128
+    },
+    "Standard_E16bs_v5": {
+      "onDemandHourly": 1.192,
+      "vcpus": 16,
+      "memoryGiB": 128
+    },
+    "Standard_E16ds_v5": {
+      "onDemandHourly": 1.152,
+      "vcpus": 16,
+      "memoryGiB": 128
+    },
+    "Standard_E16ds_v6": {
+      "onDemandHourly": 1.308,
+      "vcpus": 16,
+      "memoryGiB": 128
+    },
+    "Standard_E16s_v3": {
+      "onDemandHourly": 1.008,
+      "vcpus": 16,
+      "memoryGiB": 128
+    },
+    "Standard_E16s_v4": {
+      "onDemandHourly": 1.008,
+      "vcpus": 16,
+      "memoryGiB": 128
+    },
+    "Standard_E16s_v5": {
+      "onDemandHourly": 1.008,
+      "vcpus": 16,
+      "memoryGiB": 128
+    },
+    "Standard_E16s_v6": {
+      "onDemandHourly": 1.058,
+      "vcpus": 16,
+      "memoryGiB": 128
+    },
+    "Standard_E16s_v7": {
+      "onDemandHourly": 1.389,
+      "vcpus": 16,
+      "memoryGiB": 128
+    },
+    "Standard_E192ids_v6": {
+      "onDemandHourly": 17.268,
+      "vcpus": 192,
+      "memoryGiB": 1536
+    },
+    "Standard_E192is_v6": {
+      "onDemandHourly": 13.971,
+      "vcpus": 192,
+      "memoryGiB": 1832
+    },
+    "Standard_E192s_v7": {
+      "onDemandHourly": 16.671,
+      "vcpus": 192,
+      "memoryGiB": 1536
+    },
+    "Standard_E20ads_v5": {
+      "onDemandHourly": 1.31,
+      "vcpus": 20,
+      "memoryGiB": 160
+    },
+    "Standard_E20ads_v6": {
+      "onDemandHourly": 1.452,
+      "vcpus": 20,
+      "memoryGiB": 160
+    },
+    "Standard_E20as_v4": {
+      "onDemandHourly": 1.26,
+      "vcpus": 20,
+      "memoryGiB": 160
+    },
+    "Standard_E20as_v5": {
+      "onDemandHourly": 1.13,
+      "vcpus": 20,
+      "memoryGiB": 160
+    },
+    "Standard_E20as_v6": {
+      "onDemandHourly": 1.192,
+      "vcpus": 20,
+      "memoryGiB": 160
+    },
+    "Standard_E20ds_v5": {
+      "onDemandHourly": 1.44,
+      "vcpus": 20,
+      "memoryGiB": 160
+    },
+    "Standard_E20ds_v6": {
+      "onDemandHourly": 1.635,
+      "vcpus": 20,
+      "memoryGiB": 160
+    },
+    "Standard_E20s_v3": {
+      "onDemandHourly": 1.26,
+      "vcpus": 20,
+      "memoryGiB": 160
+    },
+    "Standard_E20s_v4": {
+      "onDemandHourly": 1.26,
+      "vcpus": 20,
+      "memoryGiB": 160
+    },
+    "Standard_E20s_v5": {
+      "onDemandHourly": 1.26,
+      "vcpus": 20,
+      "memoryGiB": 160
+    },
+    "Standard_E20s_v6": {
+      "onDemandHourly": 1.323,
+      "vcpus": 20,
+      "memoryGiB": 160
+    },
+    "Standard_E20s_v7": {
+      "onDemandHourly": 1.737,
+      "vcpus": 20,
+      "memoryGiB": 160
+    },
+    "Standard_E32ads_v5": {
+      "onDemandHourly": 2.096,
+      "vcpus": 32,
+      "memoryGiB": 256
+    },
+    "Standard_E32ads_v6": {
+      "onDemandHourly": 2.323,
+      "vcpus": 32,
+      "memoryGiB": 256
+    },
+    "Standard_E32ads_v7": {
+      "onDemandHourly": 2.323,
+      "vcpus": 32,
+      "memoryGiB": 256
+    },
+    "Standard_E32as_v4": {
+      "onDemandHourly": 2.016,
+      "vcpus": 32,
+      "memoryGiB": 256
+    },
+    "Standard_E32as_v5": {
+      "onDemandHourly": 1.808,
+      "vcpus": 32,
+      "memoryGiB": 256
+    },
+    "Standard_E32as_v6": {
+      "onDemandHourly": 1.907,
+      "vcpus": 32,
+      "memoryGiB": 256
+    },
+    "Standard_E32as_v7": {
+      "onDemandHourly": 1.907,
+      "vcpus": 32,
+      "memoryGiB": 256
+    },
+    "Standard_E32bds_v5": {
+      "onDemandHourly": 2.672,
+      "vcpus": 32,
+      "memoryGiB": 256
+    },
+    "Standard_E32bs_v5": {
+      "onDemandHourly": 2.384,
+      "vcpus": 32,
+      "memoryGiB": 256
+    },
+    "Standard_E32ds_v5": {
+      "onDemandHourly": 2.304,
+      "vcpus": 32,
+      "memoryGiB": 256
+    },
+    "Standard_E32ds_v6": {
+      "onDemandHourly": 2.616,
+      "vcpus": 32,
+      "memoryGiB": 256
+    },
+    "Standard_E32s_v3": {
+      "onDemandHourly": 2.016,
+      "vcpus": 32,
+      "memoryGiB": 256
+    },
+    "Standard_E32s_v4": {
+      "onDemandHourly": 2.016,
+      "vcpus": 32,
+      "memoryGiB": 256
+    },
+    "Standard_E32s_v5": {
+      "onDemandHourly": 2.016,
+      "vcpus": 32,
+      "memoryGiB": 256
+    },
+    "Standard_E32s_v6": {
+      "onDemandHourly": 2.117,
+      "vcpus": 32,
+      "memoryGiB": 256
+    },
+    "Standard_E32s_v7": {
+      "onDemandHourly": 2.779,
+      "vcpus": 32,
+      "memoryGiB": 256
+    },
+    "Standard_E48ads_v5": {
+      "onDemandHourly": 3.144,
+      "vcpus": 48,
+      "memoryGiB": 384
+    },
+    "Standard_E48ads_v6": {
+      "onDemandHourly": 3.485,
+      "vcpus": 48,
+      "memoryGiB": 384
+    },
+    "Standard_E48ads_v7": {
+      "onDemandHourly": 3.485,
+      "vcpus": 48,
+      "memoryGiB": 384
+    },
+    "Standard_E48as_v4": {
+      "onDemandHourly": 3.024,
+      "vcpus": 48,
+      "memoryGiB": 384
+    },
+    "Standard_E48as_v5": {
+      "onDemandHourly": 2.712,
+      "vcpus": 48,
+      "memoryGiB": 384
+    },
+    "Standard_E48as_v6": {
+      "onDemandHourly": 2.861,
+      "vcpus": 48,
+      "memoryGiB": 384
+    },
+    "Standard_E48as_v7": {
+      "onDemandHourly": 2.861,
+      "vcpus": 48,
+      "memoryGiB": 384
+    },
+    "Standard_E48bds_v5": {
+      "onDemandHourly": 4.008,
+      "vcpus": 48,
+      "memoryGiB": 384
+    },
+    "Standard_E48bs_v5": {
+      "onDemandHourly": 3.576,
+      "vcpus": 48,
+      "memoryGiB": 384
+    },
+    "Standard_E48ds_v5": {
+      "onDemandHourly": 3.456,
+      "vcpus": 48,
+      "memoryGiB": 384
+    },
+    "Standard_E48ds_v6": {
+      "onDemandHourly": 3.924,
+      "vcpus": 48,
+      "memoryGiB": 384
+    },
+    "Standard_E48s_v3": {
+      "onDemandHourly": 3.024,
+      "vcpus": 48,
+      "memoryGiB": 384
+    },
+    "Standard_E48s_v4": {
+      "onDemandHourly": 3.024,
+      "vcpus": 48,
+      "memoryGiB": 384
+    },
+    "Standard_E48s_v5": {
+      "onDemandHourly": 3.024,
+      "vcpus": 48,
+      "memoryGiB": 384
+    },
+    "Standard_E48s_v6": {
+      "onDemandHourly": 3.175,
+      "vcpus": 48,
+      "memoryGiB": 384
+    },
+    "Standard_E48s_v7": {
+      "onDemandHourly": 4.168,
+      "vcpus": 48,
+      "memoryGiB": 384
+    },
+    "Standard_E4ads_v5": {
+      "onDemandHourly": 0.262,
+      "vcpus": 4,
+      "memoryGiB": 32
+    },
+    "Standard_E4ads_v6": {
+      "onDemandHourly": 0.29,
+      "vcpus": 4,
+      "memoryGiB": 32
+    },
+    "Standard_E4ads_v7": {
+      "onDemandHourly": 0.29,
+      "vcpus": 4,
+      "memoryGiB": 32
+    },
+    "Standard_E4as_v4": {
+      "onDemandHourly": 0.252,
+      "vcpus": 4,
+      "memoryGiB": 32
+    },
+    "Standard_E4as_v5": {
+      "onDemandHourly": 0.226,
+      "vcpus": 4,
+      "memoryGiB": 32
+    },
+    "Standard_E4as_v6": {
+      "onDemandHourly": 0.238,
+      "vcpus": 4,
+      "memoryGiB": 32
+    },
+    "Standard_E4as_v7": {
+      "onDemandHourly": 0.238,
+      "vcpus": 4,
+      "memoryGiB": 32
+    },
+    "Standard_E4bds_v5": {
+      "onDemandHourly": 0.334,
+      "vcpus": 4,
+      "memoryGiB": 32
+    },
+    "Standard_E4bs_v5": {
+      "onDemandHourly": 0.298,
+      "vcpus": 4,
+      "memoryGiB": 32
+    },
+    "Standard_E4ds_v5": {
+      "onDemandHourly": 0.288,
+      "vcpus": 4,
+      "memoryGiB": 32
+    },
+    "Standard_E4ds_v6": {
+      "onDemandHourly": 0.327,
+      "vcpus": 4,
+      "memoryGiB": 32
+    },
+    "Standard_E4s_v3": {
+      "onDemandHourly": 0.252,
+      "vcpus": 4,
+      "memoryGiB": 32
+    },
+    "Standard_E4s_v4": {
+      "onDemandHourly": 0.252,
+      "vcpus": 4,
+      "memoryGiB": 32
+    },
+    "Standard_E4s_v5": {
+      "onDemandHourly": 0.252,
+      "vcpus": 4,
+      "memoryGiB": 32
+    },
+    "Standard_E4s_v6": {
+      "onDemandHourly": 0.265,
+      "vcpus": 4,
+      "memoryGiB": 32
+    },
+    "Standard_E4s_v7": {
+      "onDemandHourly": 0.347,
+      "vcpus": 4,
+      "memoryGiB": 32
+    },
+    "Standard_E64ads_v5": {
+      "onDemandHourly": 4.192,
+      "vcpus": 64,
+      "memoryGiB": 512
+    },
+    "Standard_E64ads_v6": {
+      "onDemandHourly": 4.646,
+      "vcpus": 64,
+      "memoryGiB": 512
+    },
+    "Standard_E64ads_v7": {
+      "onDemandHourly": 4.646,
+      "vcpus": 64,
+      "memoryGiB": 512
+    },
+    "Standard_E64as_v4": {
+      "onDemandHourly": 4.032,
+      "vcpus": 64,
+      "memoryGiB": 512
+    },
+    "Standard_E64as_v5": {
+      "onDemandHourly": 3.616,
+      "vcpus": 64,
+      "memoryGiB": 512
+    },
+    "Standard_E64as_v6": {
+      "onDemandHourly": 3.814,
+      "vcpus": 64,
+      "memoryGiB": 512
+    },
+    "Standard_E64as_v7": {
+      "onDemandHourly": 3.814,
+      "vcpus": 64,
+      "memoryGiB": 512
+    },
+    "Standard_E64bds_v5": {
+      "onDemandHourly": 5.344,
+      "vcpus": 64,
+      "memoryGiB": 512
+    },
+    "Standard_E64bs_v5": {
+      "onDemandHourly": 4.768,
+      "vcpus": 64,
+      "memoryGiB": 512
+    },
+    "Standard_E64ds_v5": {
+      "onDemandHourly": 4.608,
+      "vcpus": 64,
+      "memoryGiB": 512
+    },
+    "Standard_E64ds_v6": {
+      "onDemandHourly": 5.233,
+      "vcpus": 64,
+      "memoryGiB": 512
+    },
+    "Standard_E64is_v3": {
+      "onDemandHourly": 3.629,
+      "vcpus": 64,
+      "memoryGiB": 432
+    },
+    "Standard_E64s_v3": {
+      "onDemandHourly": 3.629,
+      "vcpus": 64,
+      "memoryGiB": 432
+    },
+    "Standard_E64s_v4": {
+      "onDemandHourly": 4.032,
+      "vcpus": 64,
+      "memoryGiB": 504
+    },
+    "Standard_E64s_v5": {
+      "onDemandHourly": 4.032,
+      "vcpus": 64,
+      "memoryGiB": 512
+    },
+    "Standard_E64s_v6": {
+      "onDemandHourly": 4.234,
+      "vcpus": 64,
+      "memoryGiB": 512
+    },
+    "Standard_E64s_v7": {
+      "onDemandHourly": 5.557,
+      "vcpus": 64,
+      "memoryGiB": 512
+    },
+    "Standard_E80ids_v4": {
+      "onDemandHourly": 5.76,
+      "vcpus": 80,
+      "memoryGiB": 504
+    },
+    "Standard_E80is_v4": {
+      "onDemandHourly": 5.04,
+      "vcpus": 80,
+      "memoryGiB": 504
+    },
+    "Standard_E8ads_v5": {
+      "onDemandHourly": 0.524,
+      "vcpus": 8,
+      "memoryGiB": 64
+    },
+    "Standard_E8ads_v6": {
+      "onDemandHourly": 0.581,
+      "vcpus": 8,
+      "memoryGiB": 64
+    },
+    "Standard_E8ads_v7": {
+      "onDemandHourly": 0.581,
+      "vcpus": 8,
+      "memoryGiB": 64
+    },
+    "Standard_E8as_v4": {
+      "onDemandHourly": 0.504,
+      "vcpus": 8,
+      "memoryGiB": 64
+    },
+    "Standard_E8as_v5": {
+      "onDemandHourly": 0.452,
+      "vcpus": 8,
+      "memoryGiB": 64
+    },
+    "Standard_E8as_v6": {
+      "onDemandHourly": 0.477,
+      "vcpus": 8,
+      "memoryGiB": 64
+    },
+    "Standard_E8as_v7": {
+      "onDemandHourly": 0.477,
+      "vcpus": 8,
+      "memoryGiB": 64
+    },
+    "Standard_E8bds_v5": {
+      "onDemandHourly": 0.668,
+      "vcpus": 8,
+      "memoryGiB": 64
+    },
+    "Standard_E8bs_v5": {
+      "onDemandHourly": 0.596,
+      "vcpus": 8,
+      "memoryGiB": 64
+    },
+    "Standard_E8ds_v5": {
+      "onDemandHourly": 0.576,
+      "vcpus": 8,
+      "memoryGiB": 64
+    },
+    "Standard_E8ds_v6": {
+      "onDemandHourly": 0.654,
+      "vcpus": 8,
+      "memoryGiB": 64
+    },
+    "Standard_E8s_v3": {
+      "onDemandHourly": 0.504,
+      "vcpus": 8,
+      "memoryGiB": 64
+    },
+    "Standard_E8s_v4": {
+      "onDemandHourly": 0.504,
+      "vcpus": 8,
+      "memoryGiB": 64
+    },
+    "Standard_E8s_v5": {
+      "onDemandHourly": 0.504,
+      "vcpus": 8,
+      "memoryGiB": 64
+    },
+    "Standard_E8s_v6": {
+      "onDemandHourly": 0.529,
+      "vcpus": 8,
+      "memoryGiB": 64
+    },
+    "Standard_E8s_v7": {
+      "onDemandHourly": 0.695,
+      "vcpus": 8,
+      "memoryGiB": 64
+    },
+    "Standard_E96ads_v5": {
+      "onDemandHourly": 6.288,
+      "vcpus": 96,
+      "memoryGiB": 672
+    },
+    "Standard_E96ads_v6": {
+      "onDemandHourly": 6.97,
+      "vcpus": 96,
+      "memoryGiB": 672
+    },
+    "Standard_E96ads_v7": {
+      "onDemandHourly": 6.97,
+      "vcpus": 96,
+      "memoryGiB": 672
+    },
+    "Standard_E96as_v4": {
+      "onDemandHourly": 6.048,
+      "vcpus": 96,
+      "memoryGiB": 672
+    },
+    "Standard_E96as_v5": {
+      "onDemandHourly": 5.424,
+      "vcpus": 96,
+      "memoryGiB": 672
+    },
+    "Standard_E96as_v6": {
+      "onDemandHourly": 5.722,
+      "vcpus": 96,
+      "memoryGiB": 672
+    },
+    "Standard_E96as_v7": {
+      "onDemandHourly": 5.722,
+      "vcpus": 96,
+      "memoryGiB": 672
+    },
+    "Standard_E96bds_v5": {
+      "onDemandHourly": 8.016,
+      "vcpus": 96,
+      "memoryGiB": 672
+    },
+    "Standard_E96bs_v5": {
+      "onDemandHourly": 7.152,
+      "vcpus": 96,
+      "memoryGiB": 672
+    },
+    "Standard_E96ds_v5": {
+      "onDemandHourly": 6.912,
+      "vcpus": 96,
+      "memoryGiB": 672
+    },
+    "Standard_E96ds_v6": {
+      "onDemandHourly": 7.849,
+      "vcpus": 96,
+      "memoryGiB": 672
+    },
+    "Standard_E96s_v5": {
+      "onDemandHourly": 6.048,
+      "vcpus": 96,
+      "memoryGiB": 672
+    },
+    "Standard_E96s_v6": {
+      "onDemandHourly": 6.35,
+      "vcpus": 96,
+      "memoryGiB": 768
+    },
+    "Standard_E96s_v7": {
+      "onDemandHourly": 8.336,
+      "vcpus": 96,
+      "memoryGiB": 672
+    },
+    "Standard_F16ads_v7": {
+      "onDemandHourly": 1.372,
+      "vcpus": 16,
+      "memoryGiB": 32
+    },
+    "Standard_F16alds_v7": {
+      "onDemandHourly": 1.145,
+      "vcpus": 16,
+      "memoryGiB": 32
+    },
+    "Standard_F16als_v6": {
+      "onDemandHourly": 0.968,
+      "vcpus": 16,
+      "memoryGiB": 32
+    },
+    "Standard_F16als_v7": {
+      "onDemandHourly": 0.968,
+      "vcpus": 16,
+      "memoryGiB": 32
+    },
+    "Standard_F16amds_v7": {
+      "onDemandHourly": 1.744,
+      "vcpus": 16,
+      "memoryGiB": 32
+    },
+    "Standard_F16ams_v6": {
+      "onDemandHourly": 1.432,
+      "vcpus": 16,
+      "memoryGiB": 32
+    },
+    "Standard_F16ams_v7": {
+      "onDemandHourly": 1.432,
+      "vcpus": 16,
+      "memoryGiB": 32
+    },
+    "Standard_F16as_v6": {
+      "onDemandHourly": 1.093,
+      "vcpus": 16,
+      "memoryGiB": 32
+    },
+    "Standard_F16as_v7": {
+      "onDemandHourly": 1.093,
+      "vcpus": 16,
+      "memoryGiB": 32
+    },
+    "Standard_F16s_v2": {
+      "onDemandHourly": 0.677,
+      "vcpus": 16,
+      "memoryGiB": 32
+    },
+    "Standard_F32ads_v7": {
+      "onDemandHourly": 2.744,
+      "vcpus": 32,
+      "memoryGiB": 64
+    },
+    "Standard_F32alds_v7": {
+      "onDemandHourly": 2.29,
+      "vcpus": 32,
+      "memoryGiB": 64
+    },
+    "Standard_F32als_v6": {
+      "onDemandHourly": 1.936,
+      "vcpus": 32,
+      "memoryGiB": 64
+    },
+    "Standard_F32als_v7": {
+      "onDemandHourly": 1.936,
+      "vcpus": 32,
+      "memoryGiB": 64
+    },
+    "Standard_F32amds_v7": {
+      "onDemandHourly": 3.489,
+      "vcpus": 32,
+      "memoryGiB": 64
+    },
+    "Standard_F32ams_v6": {
+      "onDemandHourly": 2.864,
+      "vcpus": 32,
+      "memoryGiB": 64
+    },
+    "Standard_F32ams_v7": {
+      "onDemandHourly": 2.864,
+      "vcpus": 32,
+      "memoryGiB": 64
+    },
+    "Standard_F32as_v6": {
+      "onDemandHourly": 2.186,
+      "vcpus": 32,
+      "memoryGiB": 64
+    },
+    "Standard_F32as_v7": {
+      "onDemandHourly": 2.186,
+      "vcpus": 32,
+      "memoryGiB": 64
+    },
+    "Standard_F32s_v2": {
+      "onDemandHourly": 1.353,
+      "vcpus": 32,
+      "memoryGiB": 64
+    },
+    "Standard_F48ads_v7": {
+      "onDemandHourly": 4.116,
+      "vcpus": 48,
+      "memoryGiB": 96
+    },
+    "Standard_F48alds_v7": {
+      "onDemandHourly": 3.434,
+      "vcpus": 48,
+      "memoryGiB": 96
+    },
+    "Standard_F48als_v6": {
+      "onDemandHourly": 2.904,
+      "vcpus": 48,
+      "memoryGiB": 96
+    },
+    "Standard_F48als_v7": {
+      "onDemandHourly": 2.904,
+      "vcpus": 48,
+      "memoryGiB": 96
+    },
+    "Standard_F48amds_v7": {
+      "onDemandHourly": 5.233,
+      "vcpus": 48,
+      "memoryGiB": 96
+    },
+    "Standard_F48ams_v6": {
+      "onDemandHourly": 4.296,
+      "vcpus": 48,
+      "memoryGiB": 96
+    },
+    "Standard_F48ams_v7": {
+      "onDemandHourly": 4.296,
+      "vcpus": 48,
+      "memoryGiB": 96
+    },
+    "Standard_F48as_v6": {
+      "onDemandHourly": 3.278,
+      "vcpus": 48,
+      "memoryGiB": 96
+    },
+    "Standard_F48as_v7": {
+      "onDemandHourly": 3.278,
+      "vcpus": 48,
+      "memoryGiB": 96
+    },
+    "Standard_F4ads_v7": {
+      "onDemandHourly": 0.343,
+      "vcpus": 4,
+      "memoryGiB": 8
+    },
+    "Standard_F4alds_v7": {
+      "onDemandHourly": 0.286,
+      "vcpus": 4,
+      "memoryGiB": 8
+    },
+    "Standard_F4als_v6": {
+      "onDemandHourly": 0.242,
+      "vcpus": 4,
+      "memoryGiB": 8
+    },
+    "Standard_F4als_v7": {
+      "onDemandHourly": 0.242,
+      "vcpus": 4,
+      "memoryGiB": 8
+    },
+    "Standard_F4amds_v7": {
+      "onDemandHourly": 0.436,
+      "vcpus": 4,
+      "memoryGiB": 8
+    },
+    "Standard_F4ams_v6": {
+      "onDemandHourly": 0.358,
+      "vcpus": 4,
+      "memoryGiB": 8
+    },
+    "Standard_F4ams_v7": {
+      "onDemandHourly": 0.358,
+      "vcpus": 4,
+      "memoryGiB": 8
+    },
+    "Standard_F4as_v6": {
+      "onDemandHourly": 0.273,
+      "vcpus": 4,
+      "memoryGiB": 8
+    },
+    "Standard_F4as_v7": {
+      "onDemandHourly": 0.273,
+      "vcpus": 4,
+      "memoryGiB": 8
+    },
+    "Standard_F4s_v2": {
+      "onDemandHourly": 0.169,
+      "vcpus": 4,
+      "memoryGiB": 8
+    },
+    "Standard_F64ads_v7": {
+      "onDemandHourly": 5.488,
+      "vcpus": 64,
+      "memoryGiB": 128
+    },
+    "Standard_F64alds_v7": {
+      "onDemandHourly": 4.579,
+      "vcpus": 64,
+      "memoryGiB": 128
+    },
+    "Standard_F64als_v6": {
+      "onDemandHourly": 3.872,
+      "vcpus": 64,
+      "memoryGiB": 128
+    },
+    "Standard_F64als_v7": {
+      "onDemandHourly": 3.872,
+      "vcpus": 64,
+      "memoryGiB": 128
+    },
+    "Standard_F64amds_v7": {
+      "onDemandHourly": 6.977,
+      "vcpus": 64,
+      "memoryGiB": 128
+    },
+    "Standard_F64ams_v6": {
+      "onDemandHourly": 5.728,
+      "vcpus": 64,
+      "memoryGiB": 128
+    },
+    "Standard_F64ams_v7": {
+      "onDemandHourly": 5.728,
+      "vcpus": 64,
+      "memoryGiB": 128
+    },
+    "Standard_F64as_v6": {
+      "onDemandHourly": 4.371,
+      "vcpus": 64,
+      "memoryGiB": 128
+    },
+    "Standard_F64as_v7": {
+      "onDemandHourly": 4.371,
+      "vcpus": 64,
+      "memoryGiB": 128
+    },
+    "Standard_F72s_v2": {
+      "onDemandHourly": 3.045,
+      "vcpus": 72,
+      "memoryGiB": 144
+    },
+    "Standard_F8ads_v7": {
+      "onDemandHourly": 0.686,
+      "vcpus": 8,
+      "memoryGiB": 16
+    },
+    "Standard_F8alds_v7": {
+      "onDemandHourly": 0.572,
+      "vcpus": 8,
+      "memoryGiB": 16
+    },
+    "Standard_F8als_v6": {
+      "onDemandHourly": 0.484,
+      "vcpus": 8,
+      "memoryGiB": 16
+    },
+    "Standard_F8als_v7": {
+      "onDemandHourly": 0.484,
+      "vcpus": 8,
+      "memoryGiB": 16
+    },
+    "Standard_F8amds_v7": {
+      "onDemandHourly": 0.872,
+      "vcpus": 8,
+      "memoryGiB": 16
+    },
+    "Standard_F8ams_v6": {
+      "onDemandHourly": 0.716,
+      "vcpus": 8,
+      "memoryGiB": 16
+    },
+    "Standard_F8ams_v7": {
+      "onDemandHourly": 0.716,
+      "vcpus": 8,
+      "memoryGiB": 16
+    },
+    "Standard_F8as_v6": {
+      "onDemandHourly": 0.546,
+      "vcpus": 8,
+      "memoryGiB": 16
+    },
+    "Standard_F8as_v7": {
+      "onDemandHourly": 0.546,
+      "vcpus": 8,
+      "memoryGiB": 16
+    },
+    "Standard_F8s_v2": {
+      "onDemandHourly": 0.338,
+      "vcpus": 8,
+      "memoryGiB": 16
+    },
+    "Standard_FX16mds_v2": {
+      "onDemandHourly": 2.189,
+      "vcpus": 16,
+      "memoryGiB": 336
+    },
+    "Standard_FX16ms_v2": {
+      "onDemandHourly": 1.771,
+      "vcpus": 16,
+      "memoryGiB": 32
+    },
+    "Standard_FX32mds_v2": {
+      "onDemandHourly": 4.378,
+      "vcpus": 32,
+      "memoryGiB": 672
+    },
+    "Standard_FX32ms_v2": {
+      "onDemandHourly": 3.542,
+      "vcpus": 32,
+      "memoryGiB": 64
+    },
+    "Standard_FX48mds": {
+      "onDemandHourly": 4.464,
+      "vcpus": 48,
+      "memoryGiB": 1008
+    },
+    "Standard_FX48mds_v2": {
+      "onDemandHourly": 6.567,
+      "vcpus": 48,
+      "memoryGiB": 1008
+    },
+    "Standard_FX48ms_v2": {
+      "onDemandHourly": 5.313,
+      "vcpus": 48,
+      "memoryGiB": 96
+    },
+    "Standard_FX4mds": {
+      "onDemandHourly": 0.372,
+      "vcpus": 4,
+      "memoryGiB": 84
+    },
+    "Standard_FX4mds_v2": {
+      "onDemandHourly": 0.547,
+      "vcpus": 4,
+      "memoryGiB": 84
+    },
+    "Standard_FX4ms_v2": {
+      "onDemandHourly": 0.443,
+      "vcpus": 4,
+      "memoryGiB": 8
+    },
+    "Standard_FX64mds_v2": {
+      "onDemandHourly": 8.755,
+      "vcpus": 64,
+      "memoryGiB": 1344
+    },
+    "Standard_FX64ms_v2": {
+      "onDemandHourly": 7.084,
+      "vcpus": 64,
+      "memoryGiB": 128
+    },
+    "Standard_FX8mds_v2": {
+      "onDemandHourly": 1.094,
+      "vcpus": 8,
+      "memoryGiB": 164
+    },
+    "Standard_FX8ms_v2": {
+      "onDemandHourly": 0.886,
+      "vcpus": 8,
+      "memoryGiB": 16
+    },
+    "Standard_L16as_v3": {
+      "onDemandHourly": 1.248,
+      "vcpus": 16,
+      "memoryGiB": 128
+    },
+    "Standard_L16s": {
+      "onDemandHourly": 1.248,
+      "vcpus": 16,
+      "memoryGiB": 128
+    },
+    "Standard_L16s_v2": {
+      "onDemandHourly": 1.248,
+      "vcpus": 16,
+      "memoryGiB": 128
+    },
+    "Standard_L16s_v3": {
+      "onDemandHourly": 1.396,
+      "vcpus": 16,
+      "memoryGiB": 128
+    },
+    "Standard_L16s_v4": {
+      "onDemandHourly": 1.396,
+      "vcpus": 16,
+      "memoryGiB": 128
+    },
+    "Standard_L32as_v3": {
+      "onDemandHourly": 2.496,
+      "vcpus": 32,
+      "memoryGiB": 256
+    },
+    "Standard_L32s": {
+      "onDemandHourly": 2.496,
+      "vcpus": 32,
+      "memoryGiB": 256
+    },
+    "Standard_L32s_v2": {
+      "onDemandHourly": 2.496,
+      "vcpus": 32,
+      "memoryGiB": 256
+    },
+    "Standard_L32s_v3": {
+      "onDemandHourly": 2.792,
+      "vcpus": 32,
+      "memoryGiB": 256
+    },
+    "Standard_L32s_v4": {
+      "onDemandHourly": 2.792,
+      "vcpus": 32,
+      "memoryGiB": 256
+    },
+    "Standard_L48as_v3": {
+      "onDemandHourly": 3.744,
+      "vcpus": 48,
+      "memoryGiB": 384
+    },
+    "Standard_L48s_v2": {
+      "onDemandHourly": 3.744,
+      "vcpus": 48,
+      "memoryGiB": 384
+    },
+    "Standard_L48s_v3": {
+      "onDemandHourly": 4.188,
+      "vcpus": 48,
+      "memoryGiB": 384
+    },
+    "Standard_L48s_v4": {
+      "onDemandHourly": 4.188,
+      "vcpus": 48,
+      "memoryGiB": 384
+    },
+    "Standard_L4s": {
+      "onDemandHourly": 0.312,
+      "vcpus": 4,
+      "memoryGiB": 32
+    },
+    "Standard_L4s_v4": {
+      "onDemandHourly": 0.349,
+      "vcpus": 4,
+      "memoryGiB": 32
+    },
+    "Standard_L64as_v3": {
+      "onDemandHourly": 4.992,
+      "vcpus": 64,
+      "memoryGiB": 512
+    },
+    "Standard_L64s_v2": {
+      "onDemandHourly": 4.992,
+      "vcpus": 64,
+      "memoryGiB": 512
+    },
+    "Standard_L64s_v3": {
+      "onDemandHourly": 5.584,
+      "vcpus": 64,
+      "memoryGiB": 512
+    },
+    "Standard_L64s_v4": {
+      "onDemandHourly": 5.584,
+      "vcpus": 64,
+      "memoryGiB": 512
+    },
+    "Standard_L80as_v3": {
+      "onDemandHourly": 6.24,
+      "vcpus": 80,
+      "memoryGiB": 640
+    },
+    "Standard_L80s_v3": {
+      "onDemandHourly": 6.98,
+      "vcpus": 80,
+      "memoryGiB": 640
+    },
+    "Standard_L80s_v4": {
+      "onDemandHourly": 6.98,
+      "vcpus": 80,
+      "memoryGiB": 640
+    },
+    "Standard_L8as_v3": {
+      "onDemandHourly": 0.624,
+      "vcpus": 8,
+      "memoryGiB": 64
+    },
+    "Standard_L8s": {
+      "onDemandHourly": 0.624,
+      "vcpus": 8,
+      "memoryGiB": 64
+    },
+    "Standard_L8s_v2": {
+      "onDemandHourly": 0.624,
+      "vcpus": 8,
+      "memoryGiB": 64
+    },
+    "Standard_L8s_v3": {
+      "onDemandHourly": 0.698,
+      "vcpus": 8,
+      "memoryGiB": 64
+    },
+    "Standard_L8s_v4": {
+      "onDemandHourly": 0.698,
+      "vcpus": 8,
+      "memoryGiB": 64
+    },
+    "Standard_L96s_v4": {
+      "onDemandHourly": 8.376,
+      "vcpus": 96,
+      "memoryGiB": 768
+    },
+    "Standard_M128ms": {
+      "onDemandHourly": 26.688,
+      "vcpus": 128,
+      "memoryGiB": 3892
+    },
+    "Standard_NC16as_T4_v3": {
+      "onDemandHourly": 1.204,
+      "vcpus": 16,
+      "memoryGiB": 110
+    },
+    "Standard_NC24ads_A100_v4": {
+      "onDemandHourly": 3.673,
+      "vcpus": 24,
+      "memoryGiB": 220
+    },
+    "Standard_NC40ads_H100_v5": {
+      "onDemandHourly": 6.98,
+      "vcpus": 40,
+      "memoryGiB": 320
+    },
+    "Standard_NC48ads_A100_v4": {
+      "onDemandHourly": 7.346,
+      "vcpus": 48,
+      "memoryGiB": 440
+    },
+    "Standard_NC4as_T4_v3": {
+      "onDemandHourly": 0.526,
+      "vcpus": 4,
+      "memoryGiB": 28
+    },
+    "Standard_NC64as_T4_v3": {
+      "onDemandHourly": 4.352,
+      "vcpus": 64,
+      "memoryGiB": 440
+    },
+    "Standard_NC80adis_H100_v5": {
+      "onDemandHourly": 13.96,
+      "vcpus": 80,
+      "memoryGiB": 640
+    },
+    "Standard_NC8as_T4_v3": {
+      "onDemandHourly": 0.752,
+      "vcpus": 8,
+      "memoryGiB": 56
+    },
+    "Standard_NC96ads_A100_v4": {
+      "onDemandHourly": 14.692,
+      "vcpus": 96,
+      "memoryGiB": 880
+    },
+    "Standard_ND96amsr_A100_v4": {
+      "onDemandHourly": 32.77,
+      "vcpus": 96,
+      "memoryGiB": 1924
+    },
+    "Standard_ND96asr_v4": {
+      "onDemandHourly": 27.197,
+      "vcpus": 96,
+      "memoryGiB": 900
+    },
+    "Standard_ND96isr_H100_v5": {
+      "onDemandHourly": 98.32,
+      "vcpus": 96,
+      "memoryGiB": 1900
+    },
+    "Standard_ND96isr_H200_v5": {
+      "onDemandHourly": 84.8,
+      "vcpus": 96,
+      "memoryGiB": 1850
+    }
+  },
+  "disks": {
+    "P10 LRS": {
+      "monthly": 17.92
+    },
+    "P30 LRS": {
+      "monthly": 122.88
+    }
+  },
+  "pricesMeta": {
+    "catalogInstances": 416,
+    "pricedInstances": 415,
+    "missingInstances": [
+      "Standard_NCC40ads_H100_v5"
+    ]
+  },
+  "generated_at": "2026-12-01T02:37:07.277Z"
+}

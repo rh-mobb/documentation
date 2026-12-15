@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "generated_at": "2026-12-01T02:37:07.277Z",
+  "runtime_base_path": "/experts/aro/cost-calculator/data",
+  "sources": {
+    "retailApi": "https://prices.azure.com/api/retail/prices",
+    "pricingPage": "https://azure.microsoft.com/en-us/pricing/details/openshift/",
+    "pricingCalculator": "https://azure.microsoft.com/en-us/pricing/calculator/",
+    "supportPolicy": "https://learn.microsoft.com/en-us/azure/openshift/support-policies-v4"
+  },
+  "catalogInstances": 416,
+  "region_codes": [
+    "eastasia",
+    "eastus",
+    "eastus2",
+    "westus2",
+    "westeurope",
+    "uksouth",
+    "australiaeast"
+  ],
+  "regions_detail": [
+    {
+      "id": "eastasia",
+      "displayName": "eastasia"
+    },
+    {
+      "id": "eastus",
+      "displayName": "eastus"
+    },
+    {
+      "id": "eastus2",
+      "displayName": "eastus2"
+    },
+    {
+      "id": "westus2",
+      "displayName": "westus2"
+    },
+    {
+      "id": "westeurope",
+      "displayName": "westeurope"
+    },
+    {
+      "id": "uksouth",
+      "displayName": "uksouth"
+    },
+    {
+      "id": "australiaeast",
+      "displayName": "australiaeast"
+    }
+  ],
+  "region_pricing": [
+    {
+      "id": "eastasia",
+      "file": "eastasia.json",
+      "pricedInstances": 372,
+      "missingInstances": 44
+    },
+    {
+      "id": "eastus",
+      "file": "eastus.json",
+      "pricedInstances": 412,
+      "missingInstances": 4
+    },
+    {
+      "id": "eastus2",
+      "file": "eastus2.json",
+      "pricedInstances": 415,
+      "missingInstances": 1
+    },
+    {
+      "id": "westus2",
+      "file": "westus2.json",
+      "pricedInstances": 415,
+      "missingInstances": 1
+    },
+    {
+      "id": "westeurope",
+      "file": "westeurope.json",
+      "pricedInstances": 415,
+      "missingInstances": 1
+    },
+    {
+      "id": "uksouth",
+      "file": "uksouth.json",
+      "pricedInstances": 414,
+      "missingInstances": 2
+    },
+    {
+      "id": "australiaeast",
+      "file": "australiaeast.json",
+      "pricedInstances": 414,
+      "missingInstances": 2
+    }
+  ],
+  "files": {
+    "rates": "aro-rates-snapshot.json",
+    "instance_catalog": "aro-instance-catalog.json",
+    "pricing": {
+      "eastasia": "pricing/eastasia.json",
+      "eastus": "pricing/eastus.json",
+      "eastus2": "pricing/eastus2.json",
+      "westus2": "pricing/westus2.json",
+      "westeurope": "pricing/westeurope.json",
+      "uksouth": "pricing/uksouth.json",
+      "australiaeast": "pricing/australiaeast.json"
+    }
+  }
+}

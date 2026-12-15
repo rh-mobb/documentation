@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  __TRACKING_HEAD__
+  <title>ARO Cost Calculator</title>
+  <link rel="icon" href="/experts/favicon.ico">
+  <link rel="stylesheet" href="__MAIN_CSS__">
+  <link rel="stylesheet" href="/experts/pagefind/pagefind-ui.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@rhds/elements@4.0.4/elements/rh-navigation-secondary/rh-navigation-secondary-lightdom.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@rhds/elements@4.0.4/elements/rh-footer/rh-footer-lightdom.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "@rhds/elements/": "https://cdn.jsdelivr.net/npm/@rhds/elements@4.0.4/elements/"
+      },
+      "scopes": {
+        "https://cdn.jsdelivr.net/": {
+          "@lit/context": "https://cdn.jsdelivr.net/npm/@lit/context@1.1.6/development/index.js",
+          "@lit/reactive-element": "https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.1.1/development/reactive-element.js",
+          "@patternfly/pfe-core": "https://cdn.jsdelivr.net/npm/@patternfly/pfe-core@5.0.4/core.js",
+          "@rhds/elements/lib/": "https://cdn.jsdelivr.net/npm/@rhds/elements@4.0.4/lib/",
+          "@rhds/icons": "https://cdn.jsdelivr.net/npm/@rhds/icons@2.0.0/icons.js",
+          "lit": "https://cdn.jsdelivr.net/npm/lit@3.3.1/index.js"
+        }
+      }
+    }
+  </script>
+  <script async src="https://ga.jspm.io/npm:es-module-shims@1.7.3/dist/es-module-shims.js" crossorigin="anonymous"></script>
+  <script type="module">
+    import "@rhds/elements/rh-navigation-secondary/rh-navigation-secondary.js";
+    import "@rhds/elements/rh-footer/rh-footer.js";
+  </script>
+  <style>
+    :root {
+      --aro-brand: var(--rh-color-interactive-blue-darker, #0066cc);
+      --aro-surface: var(--rh-color-surface-lighter, #f2f2f2);
+      --aro-card: var(--rh-color-surface-lightest, #ffffff);
+      --aro-text: var(--rh-color-text-primary-on-light, #151515);
+      --aro-muted: var(--rh-color-text-secondary-on-light, #707070);
+      --aro-border: var(--rh-color-border-subtle-on-light, #c7c7c7);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      font-family: var(--rh-font-family-body-text, RedHatText, Helvetica, Arial, sans-serif);
+      background: var(--aro-surface);
+      color: var(--aro-text);
+      min-height: 100vh;
+      margin: 0;
+      line-height: 1.5;
+    }
+    .aro-calculator__toolbar {
+      background: var(--rh-color-gray-90, #151515);
+      color: #fff;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .aro-calculator__toolbar h1 {
+      font-family: var(--rh-font-family-heading, RedHatDisplay, Helvetica, Arial, sans-serif);
+      font-size: 1.25rem;
+      margin: 0;
+      font-weight: 700;
+    }
+    .aro-calculator__toolbar h1 span { color: var(--aro-brand); }
+    .aro-calculator__toolbar-meta {
+      margin-left: auto;
+      font-size: 0.875rem;
+      color: #8a8d90;
+    }
+    .aro-calculator__estimate-disclaimer {
+      margin: 0 0 0.75rem;
+      font-size: 0.85rem;
+      color: var(--aro-muted);
+    }
+    .aro-calculator__legal-disclaimer {
+      margin: 0;
+      padding-top: 0.5rem;
+      font-size: 0.78rem;
+      color: var(--aro-muted);
+      line-height: 1.55;
+    }
+    .aro-calculator__page {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+    .aro-calculator__card {
+      background: var(--aro-card);
+      border: 1px solid var(--aro-border);
+      border-radius: 3px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .aro-calculator__grid {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+    label { display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.35rem; }
+    select, input[type="number"] {
+      width: 100%;
+      padding: 0.5rem 0.65rem;
+      border: 1px solid var(--aro-border);
+      border-radius: 3px;
+      font-size: 1rem;
+    }
+  .aro-calculator__check {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+      margin-top: 0.5rem;
+    }
+    .aro-calculator__check input { width: 1.1rem; height: 1.1rem; }
+    .aro-calculator__errors {
+      color: var(--rh-color-status-danger-on-light, #c9190b);
+      font-size: 0.875rem;
+      margin: 0.5rem 0 0;
+    }
+    .aro-calculator__table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+    }
+    .aro-calculator__table th,
+    .aro-calculator__table td {
+      border-bottom: 1px solid var(--aro-border);
+      padding: 0.6rem 0.5rem;
+      text-align: left;
+    }
+    .aro-calculator__table td:not(:first-child),
+    .aro-calculator__table th:not(:first-child) { text-align: right; }
+    .aro-calculator__na {
+      color: var(--aro-muted);
+      font-style: italic;
+    }
+    .aro-calculator__total {
+      font-weight: 700;
+      font-size: 1.125rem;
+    }
+    .aro-calculator__muted {
+      color: var(--aro-muted);
+      font-size: 0.875rem;
+      margin: 0.75rem 0 0;
+    }
+    .aro-calculator__muted a { color: var(--aro-brand); }
+    .aro-calculator__search-index { display: none; }
+    #standard-control-plane-panel[hidden],
+    #control-plane-advanced-field[hidden] { display: none; }
+    #standard-control-plane-panel {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--aro-border);
+    }
+    .aro-calculator__pools-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin: 1.25rem 0 0.75rem;
+    }
+    .aro-calculator__pools-header h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+    .aro-calculator__button {
+      font: inherit;
+      padding: 0.45rem 0.85rem;
+      border: 1px solid var(--aro-border);
+      border-radius: 3px;
+      background: var(--aro-card);
+      cursor: pointer;
+    }
+    .aro-calculator__button:hover:not(:disabled) {
+      border-color: var(--aro-brand);
+      color: var(--aro-brand);
+    }
+    .aro-calculator__button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .aro-calculator__button--primary {
+      background: var(--aro-brand);
+      color: #fff;
+      border-color: var(--aro-brand);
+    }
+    .aro-calculator__button--primary:hover:not(:disabled) {
+      color: #fff;
+      filter: brightness(1.05);
+    }
+    .aro-calculator__pool-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.75rem;
+    }
+    .aro-calculator__pool {
+      border: 1px solid var(--aro-border);
+      border-radius: 3px;
+      padding: 1rem;
+      background: var(--aro-surface);
+    }
+    .aro-calculator__pool-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .aro-calculator__pool-head input[type="text"] {
+      width: 100%;
+      max-width: 220px;
+      padding: 0.4rem 0.55rem;
+      border: 1px solid var(--aro-border);
+      border-radius: 3px;
+      font-size: 0.9375rem;
+    }
+    .aro-calculator__pool-remove {
+      border: none;
+      background: transparent;
+      color: var(--rh-color-status-danger-on-light, #c9190b);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0.25rem 0.5rem;
+    }
+    .aro-calculator__pool-remove:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .aro-calculator__results-meta {
+      margin-bottom: 1rem;
+    }
+    .aro-calculator__results-meta h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.1rem;
+    }
+    .aro-calculator__price-unit {
+      max-width: 220px;
+    }
+  </style>
+</head>
+<body>
+  __HEADER__
+  __NAV__
+  __SEARCH_INDEX__
+  <main class="aro-calculator">
+    <header class="aro-calculator__toolbar">
+      <h1><span>ARO</span> Cost Calculator</h1>
+      <p class="aro-calculator__toolbar-meta">Planning estimates · Pay as you go · USD</p>
+    </header>
+    <div class="aro-calculator__page">
+      <p class="aro-calculator__estimate-disclaimer">
+        Planning estimates only. Not a formal quote, commercial offer, contractual commitment, or billing guarantee.
+      </p>
+      <section class="aro-calculator__card" aria-labelledby="aro-config-heading">
+        <h2 id="aro-config-heading" style="margin: 0 0 1rem; font-size: 1.1rem;">Cluster configuration</h2>
+        <div class="aro-calculator__grid">
+          <div>
+            <label for="region">Region</label>
+            <select id="region"></select>
+          </div>
+        </div>
+        <div class="aro-calculator__pools-header">
+          <h3 id="machine-pools-heading">Machine pools</h3>
+          <button type="button" class="aro-calculator__button aro-calculator__button--primary" id="add-pool">
+            Add machine pool
+          </button>
+        </div>
+        <p class="aro-calculator__muted">
+          Each pool is a set of workers with the same VM size and node count. Use one pool for a uniform cluster, or add pools when workers are not all the same size.
+        </p>
+        <ul class="aro-calculator__pool-list" id="pool-list" aria-labelledby="machine-pools-heading"></ul>
+        <div id="standard-control-plane-panel">
+          <label class="aro-calculator__check">
+            <input type="checkbox" id="control-plane-advanced" />
+            Advanced
+          </label>
+          <div id="control-plane-advanced-field" hidden>
+            <p class="aro-calculator__muted">
+              Standard architecture control plane VM size applies only to the ARO (standard architecture) column. ARO (HCP) has no control plane VMs in your subscription.
+            </p>
+            <p class="aro-calculator__muted" id="control-plane-summary"></p>
+            <label for="control-plane-sku">Standard architecture control plane VM size</label>
+            <select id="control-plane-sku"></select>
+          </div>
+        </div>
+        <p class="aro-calculator__errors" id="validation" role="alert" hidden></p>
+      </section>
+
+      <section class="aro-calculator__card" aria-labelledby="aro-results-heading">
+        <div class="aro-calculator__results-meta">
+          <h2 id="aro-results-heading">Estimate comparison</h2>
+          <div class="aro-calculator__price-unit">
+            <label for="price-unit">Price unit</label>
+            <select id="price-unit">
+              <option value="hourly">Hourly</option>
+              <option value="monthly" selected>Monthly</option>
+              <option value="yearly">Yearly</option>
+            </select>
+          </div>
+        </div>
+        <table class="aro-calculator__table" id="results-table">
+          <thead>
+            <tr>
+              <th scope="col">Line item</th>
+              <th scope="col">ARO (standard architecture)</th>
+              <th scope="col">ARO (HCP)</th>
+            </tr>
+          </thead>
+          <tbody id="results-body"></tbody>
+          <tfoot>
+            <tr>
+              <th scope="row">Total</th>
+              <td class="aro-calculator__total" id="results-total-standard">—</td>
+              <td class="aro-calculator__total" id="results-total-hcp">—</td>
+            </tr>
+          </tfoot>
+        </table>
+        <p class="aro-calculator__muted" id="comparison-warnings" hidden></p>
+        <p class="aro-calculator__muted" id="snapshot-note"></p>
+        <p class="aro-calculator__muted">
+          Excluded: disk mount fees, load balancers, data transfer, and networking beyond default Premium SSD disks per node.
+          Pricing follows
+          <a href="https://azure.microsoft.com/en-us/pricing/details/openshift/" target="_blank" rel="noopener noreferrer">Azure Red Hat OpenShift pricing</a>.
+          For a full Azure estimate (add-ons, discounts, and your region), use the
+          <a href="https://azure.microsoft.com/en-us/pricing/calculator/" target="_blank" rel="noopener noreferrer">Azure pricing calculator</a>.
+          VM and disk rates in this tool use a committed snapshot from this repository.
+        </p>
+      </section>
+      <p class="aro-calculator__legal-disclaimer">
+        This ARO calculator provides indicative, non-binding estimates to support planning and budgeting. Results are
+        not a quote, offer, or contractual commitment from Red Hat or its affiliates. Actual charges may vary based on
+        Azure pricing changes, account configuration, discounts, taxes, region specifics, and runtime usage patterns.
+        Validate final pricing through official commercial channels before procurement or budgeting decisions.
+      </p>
+    </div>
+  </main>
+  __FOOTER__
+  __PAGEFIND_INIT__
+  <script type="module">
+    import { loadCalculatorCatalog, loadRegionPricing } from "./js/data-loader.mjs";
+    import {
+      applyPoolName,
+      calculateAroComparison,
+      comparisonArchitectureWarnings,
+      createDefaultMachinePool,
+      DEFAULT_WORKER_INSTANCE_TYPE,
+      nextAutoPoolName,
+      recommendControlPlaneInstanceType,
+      renumberAutoPoolNames,
+      resolveControlPlaneInstanceType,
+      totalWorkerCount,
+      validateComparisonInput
+    } from "./js/cost-engine.mjs";
+
+    const el = {
+      region: document.getElementById("region"),
+      poolList: document.getElementById("pool-list"),
+      addPool: document.getElementById("add-pool"),
+      controlPlaneSku: document.getElementById("control-plane-sku"),
+      standardControlPlanePanel: document.getElementById("standard-control-plane-panel"),
+      controlPlaneSummary: document.getElementById("control-plane-summary"),
+      controlPlaneAdvanced: document.getElementById("control-plane-advanced"),
+      controlPlaneAdvancedField: document.getElementById("control-plane-advanced-field"),
+      priceUnit: document.getElementById("price-unit"),
+      validation: document.getElementById("validation"),
+      comparisonWarnings: document.getElementById("comparison-warnings"),
+      resultsBody: document.getElementById("results-body"),
+      resultsTotalStandard: document.getElementById("results-total-standard"),
+      resultsTotalHcp: document.getElementById("results-total-hcp"),
+      snapshotNote: document.getElementById("snapshot-note")
+    };
+
+    /** @type {import("./js/cost-engine.mjs").PriceUnit} */
+    let priceUnit = "monthly";
+    let rates = null;
+    let manifest = null;
+    let regionPricing = null;
+    let catalog = null;
+    let workerSkuOptions = [];
+    /** @type {import("./js/cost-engine.mjs").MachinePool[]} */
+    let machinePools = [createDefaultMachinePool()];
+    let poolIdCounter = 2;
+
+    function formatUsd(amount) {
+      return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(amount);
+    }
+
+    function populateSelect(select, options, getValue, getLabel) {
+      select.replaceChildren();
+      for (const option of options) {
+        const node = document.createElement("option");
+        node.value = getValue(option);
+        node.textContent = getLabel(option);
+        select.appendChild(node);
+      }
+    }
+
+    function workerOptionLabel(instance) {
+      return `${instance.name} (${instance.vcpus} vCPU, ${instance.memoryGiB} GiB)`;
+    }
+
+    function instancesPricedInRegion(predicate) {
+      if (!regionPricing?.byInstanceType) {
+        return catalog.instances.filter(predicate);
+      }
+      return catalog.instances.filter(
+        (instance) => predicate(instance) && regionPricing.byInstanceType[instance.name]
+      );
+    }
+
+    function syncSkuOptionsForRegion() {
+      workerSkuOptions = instancesPricedInRegion((instance) => instance.worker);
+      const controlPlanes = instancesPricedInRegion((instance) => instance.controlPlane);
+      const previousCp = el.controlPlaneSku.value;
+      populateSelect(
+        el.controlPlaneSku,
+        controlPlanes,
+        (instance) => instance.name,
+        workerOptionLabel
+      );
+      if (controlPlanes.some((instance) => instance.name === previousCp)) {
+        el.controlPlaneSku.value = previousCp;
+      }
+      for (const pool of machinePools) {
+        if (pool.instanceType && !regionPricing?.byInstanceType?.[pool.instanceType]) {
+          const fallback = workerSkuOptions.find((instance) => instance.name === DEFAULT_WORKER_INSTANCE_TYPE)
+            ?? workerSkuOptions[0];
+          if (fallback) {
+            pool.instanceType = fallback.name;
+          }
+        }
+      }
+    }
+
+    function buildWorkerSizeSelect(selected) {
+      const select = document.createElement("select");
+      select.className = "pool-instance-type";
+      populateSelect(select, workerSkuOptions, (i) => i.name, workerOptionLabel);
+      select.value = selected || DEFAULT_WORKER_INSTANCE_TYPE;
+      return select;
+    }
+
+    function readPoolsFromDom() {
+      return [...el.poolList.querySelectorAll(".aro-calculator__pool")].map((card, index) => {
+        const id = card.dataset.poolId ?? `pool-${index + 1}`;
+        const existing = machinePools.find((entry) => entry.id === id);
+        const nameValue = card.querySelector(".pool-name")?.value ?? `pool ${index + 1}`;
+        const base = {
+          id,
+          instanceType: card.querySelector(".pool-instance-type")?.value ?? DEFAULT_WORKER_INSTANCE_TYPE,
+          count: Number(card.querySelector(".pool-count")?.value ?? 0)
+        };
+        return applyPoolName({ ...existing, ...base, name: nameValue }, nameValue);
+      });
+    }
+
+    function renderPoolList() {
+      el.poolList.replaceChildren();
+      machinePools.forEach((pool, index) => {
+        const item = document.createElement("li");
+        item.className = "aro-calculator__pool";
+        item.dataset.poolId = pool.id;
+
+        const head = document.createElement("div");
+        head.className = "aro-calculator__pool-head";
+
+        const nameInput = document.createElement("input");
+        nameInput.type = "text";
+        nameInput.className = "pool-name";
+        nameInput.value = pool.name ?? `pool ${index + 1}`;
+        nameInput.setAttribute("aria-label", `Machine pool ${index + 1} name`);
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "aro-calculator__pool-remove";
+        removeBtn.textContent = "Remove";
+        removeBtn.disabled = machinePools.length <= 1;
+        removeBtn.addEventListener("click", () => {
+          if (machinePools.length <= 1) {
+            return;
+          }
+          const current = readPoolsFromDom();
+          machinePools = renumberAutoPoolNames(current.filter((entry) => entry.id !== pool.id));
+          renderPoolList();
+          render();
+        });
+
+        head.append(nameInput, removeBtn);
+
+        const grid = document.createElement("div");
+        grid.className = "aro-calculator__grid";
+
+        const sizeField = document.createElement("div");
+        const sizeLabel = document.createElement("label");
+        sizeLabel.textContent = "VM size";
+        const sizeSelect = buildWorkerSizeSelect(pool.instanceType);
+        sizeField.append(sizeLabel, sizeSelect);
+
+        const countField = document.createElement("div");
+        const countLabel = document.createElement("label");
+        countLabel.textContent = "Node count";
+        const countInput = document.createElement("input");
+        countInput.type = "number";
+        countInput.className = "pool-count";
+        countInput.min = "1";
+        countInput.max = "250";
+        countInput.value = String(pool.count ?? 1);
+        countField.append(countLabel, countInput);
+
+        grid.append(sizeField, countField);
+        item.append(head, grid);
+
+        const onPoolChange = () => {
+          machinePools = readPoolsFromDom();
+          syncControlPlaneSelection();
+          render();
+        };
+        for (const node of [nameInput, sizeSelect, countInput]) {
+          node.addEventListener("input", onPoolChange);
+          node.addEventListener("change", onPoolChange);
+        }
+
+        el.poolList.appendChild(item);
+      });
+    }
+
+    function syncControlPlaneSelection() {
+      const pools = readPoolsFromDom();
+      const workerCount = totalWorkerCount(pools);
+      const recommended = recommendControlPlaneInstanceType(workerCount);
+      if (!el.controlPlaneAdvanced.checked) {
+        if (el.controlPlaneSku.querySelector(`option[value="${recommended}"]`)) {
+          el.controlPlaneSku.value = recommended;
+        }
+      }
+      const active = el.controlPlaneAdvanced.checked
+        ? el.controlPlaneSku.value
+        : recommended;
+      const summary = el.controlPlaneSummary;
+      summary.replaceChildren();
+
+      summary.append(
+        document.createTextNode("Standard architecture uses 3 control plane nodes at ")
+      );
+      const activeStrong = document.createElement("strong");
+      activeStrong.textContent = active;
+      summary.append(activeStrong);
+      summary.append(
+        document.createTextNode(
+          " (chosen at cluster creation; not resized automatically). Recommended for "
+        ),
+        document.createTextNode(String(workerCount)),
+        document.createTextNode(" workers across all pools: ")
+      );
+      const recommendedStrong = document.createElement("strong");
+      recommendedStrong.textContent = recommended;
+      summary.append(recommendedStrong);
+      summary.append(document.createTextNode(". "));
+
+      const guidanceLink = document.createElement("a");
+      guidanceLink.href =
+        "https://learn.microsoft.com/en-us/azure/openshift/howto-large-clusters";
+      guidanceLink.target = "_blank";
+      guidanceLink.rel = "noopener noreferrer";
+      guidanceLink.textContent = "Large cluster guidance";
+      summary.append(guidanceLink, document.createTextNode("."));
+    }
+
+    function readInput() {
+      const machinePoolsInput = readPoolsFromDom();
+      const workerCount = totalWorkerCount(machinePoolsInput);
+      const controlPlaneInstanceType = resolveControlPlaneInstanceType(
+        workerCount,
+        el.controlPlaneAdvanced.checked,
+        el.controlPlaneSku.value
+      );
+      return {
+        machinePools: machinePoolsInput,
+        controlPlaneInstanceType
+      };
+    }
+
+    function applyControlPlaneUi() {
+      el.controlPlaneAdvancedField.hidden = !el.controlPlaneAdvanced.checked;
+      syncControlPlaneSelection();
+    }
+
+    function formatCellAmount(amount) {
+      if (amount == null) {
+        return { text: "N/A", className: "aro-calculator__na" };
+      }
+      return { text: formatUsd(amount), className: "" };
+    }
+
+    function render() {
+      if (!rates || !regionPricing || !catalog) {
+        return;
+      }
+      applyControlPlaneUi();
+      const input = readInput();
+      const errors = validateComparisonInput(input);
+      if (errors.length) {
+        el.validation.hidden = false;
+        el.validation.textContent = errors.join(" ");
+        el.resultsBody.replaceChildren();
+        el.resultsTotalStandard.textContent = "—";
+        el.resultsTotalHcp.textContent = "—";
+        el.comparisonWarnings.hidden = true;
+        return;
+      }
+      el.validation.hidden = true;
+      el.validation.textContent = "";
+
+      const comparison = calculateAroComparison(rates, regionPricing, input, priceUnit);
+      const warnings = comparisonArchitectureWarnings(input);
+      if (warnings.length) {
+        el.comparisonWarnings.hidden = false;
+        el.comparisonWarnings.textContent = warnings.join(" ");
+      } else {
+        el.comparisonWarnings.hidden = true;
+        el.comparisonWarnings.textContent = "";
+      }
+
+      el.resultsBody.replaceChildren();
+      for (const row of comparison.rows) {
+        const tr = document.createElement("tr");
+        const labelCell = document.createElement("td");
+        labelCell.textContent = row.label;
+
+        const standardCell = document.createElement("td");
+        if (row.standardNa) {
+          standardCell.textContent = "N/A";
+          standardCell.className = "aro-calculator__na";
+        } else {
+          standardCell.textContent = formatUsd(row.standard ?? 0);
+        }
+
+        const hcpCell = document.createElement("td");
+        if (row.hcpNa) {
+          hcpCell.textContent = "N/A";
+          hcpCell.className = "aro-calculator__na";
+        } else {
+          hcpCell.textContent = formatUsd(row.hcp ?? 0);
+        }
+
+        tr.append(labelCell, standardCell, hcpCell);
+        el.resultsBody.appendChild(tr);
+      }
+
+      const standardTotal = formatCellAmount(comparison.totals.standard);
+      const hcpTotal = formatCellAmount(comparison.totals.hcp);
+      el.resultsTotalStandard.textContent = standardTotal.text;
+      el.resultsTotalStandard.className = `aro-calculator__total ${standardTotal.className}`.trim();
+      el.resultsTotalHcp.textContent = hcpTotal.text;
+      el.resultsTotalHcp.className = `aro-calculator__total ${hcpTotal.className}`.trim();
+    }
+
+    async function loadRegion(regionId) {
+      regionPricing = await loadRegionPricing(regionId, { manifest });
+      if (regionPricing.generated_at) {
+        el.snapshotNote.textContent = `Pricing snapshot generated ${regionPricing.generated_at.slice(0, 10)}.`;
+      }
+      syncSkuOptionsForRegion();
+      renderPoolList();
+      applyControlPlaneUi();
+      render();
+    }
+
+    async function init() {
+      const data = await loadCalculatorCatalog();
+      rates = data.rates;
+      catalog = data.catalog;
+      manifest = data.manifest;
+
+      populateSelect(el.region, data.regions.regions, (r) => r.id, (r) => r.displayName);
+      if (!el.region.querySelector(`option[value="eastasia"]`)) {
+        el.region.value = data.regions.regions[0]?.id ?? "";
+      } else {
+        el.region.value = "eastasia";
+      }
+
+      el.addPool.addEventListener("click", () => {
+        const current = readPoolsFromDom();
+        const id = `pool-${poolIdCounter++}`;
+        machinePools = [
+          ...current,
+          {
+            id,
+            name: nextAutoPoolName(current),
+            autoName: true,
+            instanceType: DEFAULT_WORKER_INSTANCE_TYPE,
+            count: 3
+          }
+        ];
+        renderPoolList();
+        render();
+      });
+
+      renderPoolList();
+
+      el.region.addEventListener("change", () => loadRegion(el.region.value));
+      el.controlPlaneAdvanced.addEventListener("change", () => {
+        applyControlPlaneUi();
+        render();
+      });
+      for (const node of [el.controlPlaneSku, el.priceUnit]) {
+        node.addEventListener("input", () => {
+          if (node === el.priceUnit) {
+            priceUnit = /** @type {import("./js/cost-engine.mjs").PriceUnit} */ (el.priceUnit.value);
+          }
+          render();
+        });
+        node.addEventListener("change", () => {
+          if (node === el.priceUnit) {
+            priceUnit = /** @type {import("./js/cost-engine.mjs").PriceUnit} */ (el.priceUnit.value);
+          }
+          render();
+        });
+      }
+
+      applyControlPlaneUi();
+      await loadRegion(el.region.value);
+    }
+
+    init().catch((error) => {
+      el.validation.hidden = false;
+      el.validation.textContent = `Could not load calculator data: ${error.message}`;
+    });
+  </script>
+</body>
+</html>

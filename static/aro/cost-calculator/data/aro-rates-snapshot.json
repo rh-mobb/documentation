@@ -1,0 +1,15 @@
+{
+  "generated_at": "2026-12-01T02:37:07.277Z",
+  "licenseUsdPerHourPer4Vcpus": 0.171,
+  "hcpClusterManagementUsdPerHour": 0.25,
+  "workerDiskSku": "P10 LRS",
+  "controlPlaneDiskSku": "P30 LRS",
+  "controlPlaneNodeCount": 3,
+  "hoursPerMonth": 730,
+  "sources": {
+    "pricingPage": "https://azure.microsoft.com/en-us/pricing/details/openshift/",
+    "pricingCalculator": "https://azure.microsoft.com/en-us/pricing/calculator/",
+    "supportPolicy": "https://learn.microsoft.com/en-us/azure/openshift/support-policies-v4#supported-virtual-machine-sizes",
+    "hcpFeeNote": "The pricing page renders cluster management as blank; $0.25 per cluster per hour is confirmed in the Azure Pricing Calculator export."
+  }
+}

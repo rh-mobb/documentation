@@ -15,6 +15,7 @@ hero_secondary:
   url: "https://www.redhat.com/en/technologies/cloud-computing/openshift/azure/get-started"
 hero_background: openshift
 home_featured_paths:
+  - aro/cost-calculator
   - aro/quickstart
   - aro/terraform-install
 ---

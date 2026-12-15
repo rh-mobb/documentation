@@ -20,6 +20,11 @@ publish:
 refresh-hcp-pricing:
 	node scripts/refresh-hcp-calculator-data.mjs
 
+.PHONY: refresh-aro-pricing
+refresh-aro-pricing:
+	node scripts/refresh-aro-calculator-data.mjs
+	cp assets/aro/cost-calculator/js/cost-engine.mjs assets/aro/cost-calculator/js/data-loader.mjs assets/aro/cost-calculator/js/snapshot-storage.mjs static/aro/cost-calculator/js/
+
 .PHONY: preview.%
 preview.%:
 
