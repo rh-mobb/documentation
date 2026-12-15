@@ -9,6 +9,7 @@ skipMetadata: true
 
 ## Misc Topics:
 
+* [Post-quantum readiness for managed OpenShift cloud services](./pqc-readiness)
 * [Common Managed OpenShift References/Tasks](./references.md)
 * [Cost Management for Cloud Services](./cost-management)
 * [Azure DevOps with Managed OpenShift](./azure-dev-ops-with-managed-openshift)
