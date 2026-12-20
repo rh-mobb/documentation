@@ -15,7 +15,7 @@ If your organization has already invested in vWAN for its Azure landing zone, yo
 
 Connecting the new ARO VNet to the hub gives Azure a route to the worker subnet. The OpenShift VMs use a separate address range on a ClusterUserDefinedNetwork (CUDN). You'll configure BGP Cloud Connector (BCC) in Manual mode so two ARO workers advertise that range directly to the hub router.
 
-This guide is an alternative to [Deploying BGP Cloud Connector on ARO](/experts/aro/bgp-cloud-connector/). You can use your existing hub without deploying Azure Route Server.
+This guide is an alternative to [Deploying BGP Cloud Connector on ARO](https://cloud.redhat.com/experts/aro/bgp-cloud-connector/). You can use your existing hub without deploying Azure Route Server.
 
 We tested ARO (standard architecture) 4.22.25 with OpenShift Virtualization 4.22.19 and BCC 1.2.1. Confirm support for your production topology with Red Hat and Microsoft.
 
@@ -45,7 +45,7 @@ Use [Manual mode](https://github.com/openshift/bgp-cloud-connector/blob/eb6a822e
 ## Prerequisites
 
 - An existing Standard Virtual WAN hub and a Linux Test Client VM in another connected VNet.
-- A new ARO standard architecture cluster using a service principal, with OpenShift Virtualization installed, a working pull secret and three virtualization-capable workers. See [Deploying OpenShift Virtualization on ARO](/experts/aro/aro-virt/).
+- A new ARO standard architecture cluster using a service principal, with OpenShift Virtualization installed, a working pull secret and three virtualization-capable workers. See [Deploying OpenShift Virtualization on ARO](https://cloud.redhat.com/experts/aro/aro-virt/).
 - A VNet eligible for a hub connection and a VM prefix that does not overlap any VNet, pod, service or connected site network.
 - OpenShift `cluster-admin` access to label nodes, install BCC and create cluster-wide networking resources.
 - Bash, Azure CLI with the `virtual-wan` extension, `oc`, `jq`, and SSH access to the Test Client VM.
@@ -439,7 +439,7 @@ Confirm the CUDN prefix disappears after convergence. Leave shared hub connectio
 
 ## References
 
-- [Deploying BGP Cloud Connector on ARO](/experts/aro/bgp-cloud-connector/)
+- [Deploying BGP Cloud Connector on ARO](https://cloud.redhat.com/experts/aro/bgp-cloud-connector/)
 - [BCC Manual platform](https://github.com/openshift/bgp-cloud-connector/blob/eb6a822e21a3a70eed759e7ae9b3816d01edf488/docs/manual-platform.md)
 - [BGP peering with a virtual hub](https://learn.microsoft.com/en-us/azure/virtual-wan/scenario-bgp-peering-hub)
 - [Configure BGP peering with a virtual hub router](https://learn.microsoft.com/en-us/azure/virtual-wan/create-bgp-peering-hub-powershell)
