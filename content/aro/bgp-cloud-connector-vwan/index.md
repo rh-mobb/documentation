@@ -1,0 +1,447 @@
+---
+date: "2026-12-20"
+title: "Connecting OpenShift Virtualization VMs to Azure Virtual WAN with BGP Cloud Connector on ARO"
+tags: ["ARO", "ARO Standard", "Virtualization"]
+authors:
+  - "Ahmed ElGendy"
+validated_version: "4.22"
+---
+
+## Overview
+
+This guide shows how to connect virtual machines (VMs) running on OpenShift Virtualization in Azure Red Hat OpenShift (ARO) to your existing infrastructure through Azure Virtual WAN (vWAN).
+
+If your organization has already invested in vWAN for its Azure landing zone, you can reuse the same hub and the routing policies your networking team has approved. The hub can distribute routes to your OpenShift VMs just as it distributes routes between your Azure virtual networks (VNets) and on-premises sites.
+
+Connecting the new ARO VNet to the hub gives Azure a route to the worker subnet. The OpenShift VMs use a separate address range on a ClusterUserDefinedNetwork (CUDN). You'll configure BGP Cloud Connector (BCC) in Manual mode so two ARO workers advertise that range directly to the hub router.
+
+This guide is an alternative to [Deploying BGP Cloud Connector on ARO](/experts/aro/bgp-cloud-connector/). You can use your existing hub without deploying Azure Route Server.
+
+We tested ARO (standard architecture) 4.22.25 with OpenShift Virtualization 4.22.19 and BCC 1.2.1. Confirm support for your production topology with Red Hat and Microsoft.
+
+## Architecture
+
+The Test Client VM represents a workload reaching ARO from another location. We placed it in a separate VNet connected to the same vWAN hub. In your environment, that traffic might also originate from an on-premises site connected through ExpressRoute or VPN. The steps below validate the VNet-to-VNet path. Verify on-premises route exchange separately.
+
+```text
+Existing VNet              Existing vWAN hub          New ARO VNet
+10.202.0.0/24                                        10.0.0.0/21
+
+Test Client VM ──────────► Virtual hub ────────────► BGP router worker
+10.202.0.4                                                  │
+                                                      OVN-Kubernetes
+                                                            │
+                                                   OpenShift VM 10.201.0.3
+                                                   CUDN 10.201.0.0/16
+```
+
+1. Each router worker runs FRRouting (FRR) and peers with both IP addresses of the virtual hub router. Two workers give you four BGP sessions.
+2. BCC creates a primary Layer 2 CUDN and configures route advertisements. FRR advertises `10.201.0.0/16` to both hub router IPs.
+3. The Test Client VM sends a packet to `10.201.0.3`. The hub forwards it to a router worker. OVN-Kubernetes delivers it to the VM, even when the VM runs on another worker.
+4. The reply leaves through the hosting worker's Azure NIC with source IP `10.201.0.3`. Azure routes it through the hub to the Test Client VM.
+
+Use [Manual mode](https://github.com/openshift/bgp-cloud-connector/blob/eb6a822e21a3a70eed759e7ae9b3816d01edf488/docs/manual-platform.md) in BCC. You supply the hub router IPs and ASN. BCC manages FRR configuration, CUDNs and route advertisements in OpenShift. You manage the VNet connection, Azure BGP peers and NIC forwarding in Azure.
+
+## Prerequisites
+
+- An existing Standard Virtual WAN hub and a Linux Test Client VM in another connected VNet.
+- A new ARO standard architecture cluster using a service principal, with OpenShift Virtualization installed, a working pull secret and three virtualization-capable workers. See [Deploying OpenShift Virtualization on ARO](/experts/aro/aro-virt/).
+- A VNet eligible for a hub connection and a VM prefix that does not overlap any VNet, pod, service or connected site network.
+- OpenShift `cluster-admin` access to label nodes, install BCC and create cluster-wide networking resources.
+- Bash, Azure CLI with the `virtual-wan` extension, `oc`, `jq`, and SSH access to the Test Client VM.
+
+Allow TCP 179 between the two router workers and both hub router IPs. Allow TCP 8080 from the Test Client VM to the OpenShift VM.
+
+### Azure permissions
+
+Your networking and cluster teams can perform these steps using separate identities. [Network Contributor](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/networking#network-contributor) is a built-in role that covers the network operations below when scoped to the relevant resources. For custom roles, review the [Microsoft.Network permissions](https://learn.microsoft.com/en-us/azure/role-based-access-control/permissions/networking) and the linked resources in your environment.
+
+| Task | Permissions to check |
+| --- | --- |
+| Connect the ARO VNet | Read the hub, its route tables and the VNet. Create or update the connection with `Microsoft.Network/virtualHubs/hubVirtualNetworkConnections/write` and allow `Microsoft.Network/virtualNetworks/peer/action` on the VNet. |
+| Configure BGP peers | Read and write `Microsoft.Network/virtualHubs/bgpConnections` on the hub. Removing stale peers also requires delete access. |
+| Enable worker IP forwarding | Read and write `Microsoft.Network/networkInterfaces` on the worker NICs. Linked resources can also require `Microsoft.Network/virtualNetworks/subnets/join/action` and `Microsoft.Network/loadBalancers/backendAddressPools/join/action`. |
+| Inspect the Test Client VM | Read the VM with `Microsoft.Compute/virtualMachines/read` and its NIC with `Microsoft.Network/networkInterfaces/read`. Query active routes with `Microsoft.Network/networkInterfaces/effectiveRouteTable/action`. |
+
+We used the cluster service principal for worker NIC updates. An ARO managed resource group [deny assignment](https://learn.microsoft.com/en-us/azure/role-based-access-control/deny-assignments) can block an update even when the user has Network Contributor. If this happens, have the cluster administrator perform step 2 with an authorized identity.
+
+### Check the landing zone routing policy
+
+Microsoft [requires the VNet connection hosting the BGP peers](https://learn.microsoft.com/en-us/azure/virtual-wan/scenario-bgp-peering-hub) to be associated with the hub's `defaultRouteTable`. This applies to the ARO spoke in this design. Other spokes can use different route tables.
+
+- **Association** determines which routes the hub uses for traffic arriving from the ARO VNet.
+- **Propagation** determines which hub route tables learn the connection's routes. If the hub uses custom tables, the ARO connection must propagate to the same set of custom tables as the hub's ExpressRoute and VPN connections.
+
+Check that the Test Client VM's spoke can learn the CUDN prefix and that the ARO spoke has a return route. For route exchange with ExpressRoute or VPN sites, enable branch-to-branch routing. A secured hub requires Routing Intent for this peering model.
+
+If your landing zone requires the ARO connection to use a custom association, review the design with your networking team before proceeding. Keep existing segmentation and inspection policies in place.
+
+## 1. Connect the ARO VNet to the existing hub
+
+Use the same Bash session for the following steps. Replace the placeholders and check the current Azure subscription and OpenShift context before making changes. The example uses one Azure subscription.
+
+```bash
+az account set --subscription "<subscription-id>"
+export RESOURCE_GROUP="<aro-vnet-resource-group>"
+export VNET_NAME="<aro-vnet-name>"
+export HUB_RG="<existing-hub-resource-group>"
+export HUB_NAME="<existing-hub-name>"
+export CONNECTION_NAME="aro-vwan"
+export TEST_CLIENT_RG="<test-client-vm-resource-group>"
+export TEST_CLIENT_VM="<test-client-vm-name>"
+export LOCAL_ASN=65001
+export CUDN_CIDR="10.201.0.0/16"
+export CUDN_VM_IP="10.201.0.3"
+
+oc whoami --show-server
+oc get nodes -o wide
+az account show --query '[name,id]' -o table
+VNET_ID=$(az network vnet show -g "$RESOURCE_GROUP" -n "$VNET_NAME" --query id -o tsv)
+HUB_ID=$(az network vhub show -g "$HUB_RG" -n "$HUB_NAME" --query id -o tsv)
+az network vhub connection list -g "$HUB_RG" --vhub-name "$HUB_NAME" \
+  --query '[].{Name:name,VNet:remoteVirtualNetwork.id,State:provisioningState}' -o table
+```
+
+If the VNet is already connected, set `CONNECTION_NAME` to its existing connection name and skip creation. Check the association and propagation in the connection details below.
+
+For a new connection, use the following example only if your landing zone uses default propagation and keeps internet egress in the spoke. If your hub uses custom propagation or centralized internet inspection, have your networking team create the connection using the approved settings, then continue with the connection ID.
+
+```bash
+TABLE_ID="$HUB_ID/hubRouteTables/defaultRouteTable"
+az network vhub connection create -g "$HUB_RG" --vhub-name "$HUB_NAME" \
+  -n "$CONNECTION_NAME" --remote-vnet "$VNET_ID" --internet-security false \
+  --associated-route-table "$TABLE_ID" --propagated-route-tables "$TABLE_ID" \
+  --labels default --query '[name,provisioningState]'
+```
+
+Read the connection ID and both BGP endpoints. Continue only when the connection shows `Succeeded`, the remote VNet matches `VNET_ID`, and the router has two distinct IPv4 addresses. Choose a local ASN different from the hub ASN and outside Azure's reserved ranges.
+
+```bash
+CONNECTION_ID="$HUB_ID/hubVirtualNetworkConnections/$CONNECTION_NAME"
+az rest --method get --uri "https://management.azure.com$CONNECTION_ID?api-version=2024-05-01" \
+  --query 'properties.{State:provisioningState,VNet:remoteVirtualNetwork.id,Association:routingConfiguration.associatedRouteTable.id,Propagation:routingConfiguration.propagatedRouteTables}'
+ROUTER=$(az rest --method get --uri "https://management.azure.com$HUB_ID?api-version=2024-05-01")
+HUB_IP1=$(jq -er '.properties.virtualRouterIps[0]' <<<"$ROUTER")
+HUB_IP2=$(jq -er '.properties.virtualRouterIps[1]' <<<"$ROUTER")
+HUB_ASN=$(jq -er '.properties.virtualRouterAsn' <<<"$ROUTER")
+echo "$HUB_IP1 $HUB_IP2 AS $HUB_ASN"
+```
+
+## 2. Select the workers and enable IP forwarding
+
+Choose two workers in different availability zones to peer with the hub. In this example all three workers can host VMs.
+
+```bash
+export ROUTER_1="<worker-1-name>"
+export ROUTER_2="<worker-3-name>"
+export VM_WORKER="<worker-2-name>"
+oc label node "$ROUTER_1" "$ROUTER_2" "$VM_WORKER" workload=virt
+oc label node "$ROUTER_1" "$ROUTER_2" bgp_router=true
+oc get nodes -L workload,bgp_router -o wide
+```
+
+Verify that only the intended routers match `bgp_router=true`. For dedicated MachineSets, also set the corresponding labels under `spec.template.spec.metadata.labels` so replacement nodes inherit them.
+
+Enable Azure IP forwarding on the router workers **and every worker that can host a VM on the advertised network**. A worker can send traffic with a VM source IP even if it has no BGP sessions.
+
+List the Azure NICs in the ARO managed resource group. Match each worker's `INTERNAL-IP` from `oc get nodes` to the private IP in the output.
+
+```bash
+MANAGED_RG=$(oc get infrastructure cluster \
+  -o jsonpath='{.status.platformStatus.azure.resourceGroupName}')
+
+az network nic list -g "$MANAGED_RG" \
+  --query '[].{NIC:name,IP:ipConfigurations[0].privateIPAddress,Forwarding:enableIPForwarding}' -o table
+```
+
+Enter the three matching NIC names and the two router IPs. Keep the non-peering worker separate from the two routers.
+
+```bash
+ROUTER_1_NIC="<router-1-nic-name>"
+ROUTER_2_NIC="<router-2-nic-name>"
+VM_WORKER_NIC="<vm-worker-nic-name>"
+ROUTER_1_IP="<router-1-internal-ip>"
+ROUTER_2_IP="<router-2-internal-ip>"
+```
+
+For each NIC where forwarding is disabled, run the corresponding command with the authorized worker identity.
+
+```bash
+az network nic update -g "$MANAGED_RG" -n "$ROUTER_1_NIC" --ip-forwarding true --query enableIPForwarding
+az network nic update -g "$MANAGED_RG" -n "$ROUTER_2_NIC" --ip-forwarding true --query enableIPForwarding
+az network nic update -g "$MANAGED_RG" -n "$VM_WORKER_NIC" --ip-forwarding true --query enableIPForwarding
+```
+
+Repeat the NIC list command and confirm forwarding is enabled on all three workers. Return to your hub administrator identity for the next step.
+
+## 3. Create the BGP peers on the virtual hub
+
+```bash
+az network vhub bgpconnection list -g "$HUB_RG" --vhub-name "$HUB_NAME" \
+  --query '[].{Name:name,Peer:peerIp,ASN:peerAsn}' -o table
+```
+
+Check the existing peer names and available capacity before creating one peer per router worker. The hub supports up to eight BGP peers. Use unique names to avoid updating an existing peer.
+
+For each worker, supply its Azure NIC IP and the **ARO hub VNet connection ID**. The connection tells Azure which spoke contains the peer. In our test Azure rejected the peer request when we supplied only the IP and ASN.
+
+```bash
+az network vhub bgpconnection create -g "$HUB_RG" --vhub-name "$HUB_NAME" \
+  -n "$CONNECTION_NAME-router-1" --peer-ip "$ROUTER_1_IP" --peer-asn "$LOCAL_ASN" \
+  --vhub-conn "$CONNECTION_ID" --query '[name,peerIp,provisioningState]'
+
+az network vhub bgpconnection create -g "$HUB_RG" --vhub-name "$HUB_NAME" \
+  -n "$CONNECTION_NAME-router-2" --peer-ip "$ROUTER_2_IP" --peer-asn "$LOCAL_ASN" \
+  --vhub-conn "$CONNECTION_ID" --query '[name,peerIp,provisioningState]'
+```
+
+Expect two Azure peer resources in `Succeeded` state. Check the actual BGP sessions after configuring BCC.
+
+## 4. Install BGP Cloud Connector
+
+Install BCC from the Red Hat catalog using Operator Lifecycle Manager. This example uses automatic approval on the stable channel. If BCC is already installed, check its version and existing configuration before proceeding.
+
+```bash
+cat <<'EOF' | oc apply -f -
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: openshift-bgp-cloud-connector
+---
+apiVersion: operators.coreos.com/v1
+kind: OperatorGroup
+metadata:
+  name: bgp-cloud-connector
+  namespace: openshift-bgp-cloud-connector
+spec:
+  targetNamespaces: [openshift-bgp-cloud-connector]
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: bgp-cloud-connector
+  namespace: openshift-bgp-cloud-connector
+spec:
+  channel: stable
+  installPlanApproval: Automatic
+  name: bgp-cloud-connector
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace
+EOF
+
+oc get csv -n openshift-bgp-cloud-connector
+```
+
+Wait for the installation to show `Succeeded`. The example uses BCC 1.2.1.
+
+## 5. Configure BCC in Manual mode
+
+Set both virtual hub router IPs as neighbors. Enable eBGP multihop because the hub router is outside the worker subnet. Omit `spec.azure` and `spec.forwardingNodeSelector` in Manual mode.
+
+```bash
+cat <<EOF | oc apply -f -
+apiVersion: networking.openshift.io/v1beta1
+kind: BGPCloudConfiguration
+metadata:
+  name: cluster
+spec:
+  platform: Manual
+  routerNodeSelector:
+    bgp_router: "true"
+  bgp:
+    localASN: ${LOCAL_ASN}
+    livenessDetection: bgp-keepalive
+    peerGroups:
+      - nodeSelector:
+          bgp_router: "true"
+        neighbors:
+          - address: "${HUB_IP1}"
+            remoteASN: ${HUB_ASN}
+            ebgpMultiHop: true
+          - address: "${HUB_IP2}"
+            remoteASN: ${HUB_ASN}
+            ebgpMultiHop: true
+EOF
+
+oc wait bgpcloudconfiguration/cluster --for=condition=BGPSessionsEstablished --timeout=15m
+oc get bgpcloudconfiguration cluster -o json | \
+  jq -r '.status.conditions[] | select(.type=="BGPSessionsEstablished") | .message'
+```
+
+You should see the following message.
+
+```text
+4/4 expected BGP session(s) are Established
+```
+
+## 6. Create and advertise the VM network
+
+Check the effective routes on the Test Client VM before advertising the prefix. The Test Client VM must be running.
+
+```bash
+TEST_CLIENT_NIC=$(az vm show -g "$TEST_CLIENT_RG" -n "$TEST_CLIENT_VM" \
+  --query 'networkProfile.networkInterfaces[0].id' -o tsv)
+az network nic show-effective-route-table --ids "$TEST_CLIENT_NIC" \
+  --query "value[?state=='Active'].[addressPrefix[0],nextHopType,nextHopIpAddress[0]]" -o tsv
+```
+
+The Test Client VM should already have a route to the ARO VNet. Stop if another network uses the CUDN prefix. BCC can advertise it as soon as the network is ready, before you start a VM.
+
+Create the namespace with the primary network label. The `cluster-udn` label must match `spec.network.name` in the `BGPRouting` resource.
+
+```bash
+cat <<EOF | oc apply -f -
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: bgp-test-vms
+  labels:
+    k8s.ovn.org/primary-user-defined-network: ""
+    cluster-udn: bgp-test-cudn
+---
+apiVersion: networking.openshift.io/v1beta1
+kind: BGPRouting
+metadata:
+  name: bgp-test-cudn
+spec:
+  network:
+    name: bgp-test-cudn
+    subnets:
+      - ${CUDN_CIDR}
+EOF
+
+oc wait bgprouting/bgp-test-cudn --for=condition=Available --timeout=5m
+oc get clusteruserdefinednetwork cluster-udn-bgp-test-cudn
+oc get routeadvertisements
+az network nic show-effective-route-table --ids "$TEST_CLIENT_NIC" \
+  --query "value[?state=='Active'].[addressPrefix[0],nextHopType,nextHopIpAddress[0]]" -o tsv | grep -F "$CUDN_CIDR"
+```
+
+After propagation, the NIC of the Test Client VM should show a route like this one.
+
+```text
+10.201.0.0/16    VirtualNetworkGateway    10.250.0.68
+```
+
+The Test Client VM sees the hub as its next hop. The address shown here can differ from the two IPs used for BGP peering.
+
+## 7. Test connectivity from the existing VNet
+
+Create a small Fedora VM on the primary CUDN. This example uses a temporary container disk and starts an HTTP server on TCP 8080. The test page includes the VM IP so you can identify the response.
+
+```bash
+cat <<EOF | oc apply -f -
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: bgp-test-vm
+  namespace: bgp-test-vms
+spec:
+  runStrategy: Always
+  template:
+    metadata:
+      annotations:
+        network.kubevirt.io/addresses: '{"default":["${CUDN_VM_IP}"]}'
+    spec:
+      nodeSelector:
+        workload: virt
+      domain:
+        resources:
+          requests:
+            memory: 2Gi
+        devices:
+          interfaces:
+            - name: default
+              binding:
+                name: l2bridge
+          disks:
+            - name: root
+              disk: {bus: virtio}
+            - name: cloudinit
+              disk: {bus: virtio}
+      networks:
+        - name: default
+          pod: {}
+      volumes:
+        - name: root
+          containerDisk:
+            image: quay.io/containerdisks/fedora@sha256:1571d49ee43106e9c7cc4e9f487f6f885ee7c156dc5834fad87ad1e38768b778
+        - name: cloudinit
+          cloudInitNoCloud:
+            userData: |
+              #cloud-config
+              write_files:
+                - path: /srv/demo/index.html
+                  content: "ARO Fedora bgp-test-vm ${CUDN_VM_IP}"
+              runcmd:
+                - systemd-run --unit=demo-http --property=DynamicUser=yes /usr/bin/python3 -m http.server 8080 --directory /srv/demo
+                - if systemctl is-active --quiet firewalld; then firewall-cmd --add-port=8080/tcp; fi
+EOF
+
+oc wait -n bgp-test-vms vm/bgp-test-vm --for=condition=Ready --timeout=15m
+oc get vmi -n bgp-test-vms -o wide
+```
+
+Allow time for cloud-init to start the HTTP server. Sign in to the Test Client VM and request the test page.
+
+```bash
+curl --noproxy '*' --max-time 10 -fsS http://10.201.0.3:8080/
+```
+
+The OpenShift VM should return the following response.
+
+```text
+ARO Fedora bgp-test-vm 10.201.0.3
+```
+
+The Test Client VM reached the OpenShift VM at its private IP. No OpenShift Service, Route or public IP was needed for the VM.
+
+## 8. Verify the advertised routes on both workers
+
+Back in the original Bash session, check that each worker advertises the same prefix to both hub IPs.
+
+```bash
+oc get pods -n openshift-frr-k8s -o wide
+```
+
+Find the `frr-k8s` pod running on each of the two workers labeled `bgp_router=true`. Run the commands below for the first pod, then repeat with the second pod name.
+
+```bash
+FRR_POD="<frr-k8s-pod-name>"
+oc exec -n openshift-frr-k8s "$FRR_POD" -c frr -- /usr/bin/vtysh \
+  -c 'show bgp ipv4 unicast summary' \
+  -c "show bgp ipv4 unicast neighbors $HUB_IP1 advertised-routes" \
+  -c "show bgp ipv4 unicast neighbors $HUB_IP2 advertised-routes"
+```
+
+| What you see | What to check |
+| --- | --- |
+| A neighbor stays in Connect or Active | Check the worker IP, hub connection ID, ASN, multihop and TCP 179 on the path. |
+| Both peers receive the prefix but the Test Client VM has no route | Check hub route table association and propagation for both spokes. |
+| The Test Client VM has a route but HTTP fails | Check the guest listener, network policies, security rules and forwarding on the hosting worker as well as the routers. |
+| Only some connections fail | Check each router path separately. A healthy BGP session confirms route exchange, but does not verify delivery to the guest. |
+
+## 9. Maintain the connection and clean up the test
+
+When you replace a worker, verify its labels and enable forwarding on the new NIC. If a router worker's IP changes, create its replacement hub peer and verify the sessions before removing the stale peer. BCC in Manual mode does not update those Azure resources.
+
+To remove only the example, delete the test VM first. Delete the following network and namespace only if they are still dedicated to this test.
+
+```bash
+oc delete vm bgp-test-vm -n bgp-test-vms
+oc delete bgprouting bgp-test-cudn
+oc delete namespace bgp-test-vms
+az network nic show-effective-route-table --ids "$TEST_CLIENT_NIC" \
+  --query "value[?state=='Active'].[addressPrefix[0],nextHopType,nextHopIpAddress[0]]" -o tsv
+```
+
+Confirm the CUDN prefix disappears after convergence. Leave shared hub connections and other workloads in place.
+
+## References
+
+- [Deploying BGP Cloud Connector on ARO](/experts/aro/bgp-cloud-connector/)
+- [BCC Manual platform](https://github.com/openshift/bgp-cloud-connector/blob/eb6a822e21a3a70eed759e7ae9b3816d01edf488/docs/manual-platform.md)
+- [BGP peering with a virtual hub](https://learn.microsoft.com/en-us/azure/virtual-wan/scenario-bgp-peering-hub)
+- [Configure BGP peering with a virtual hub router](https://learn.microsoft.com/en-us/azure/virtual-wan/create-bgp-peering-hub-powershell)
+- [Azure CLI virtual hub connections](https://learn.microsoft.com/en-us/cli/azure/network/vhub/connection)
+- [Azure CLI virtual hub BGP connections](https://learn.microsoft.com/en-us/cli/azure/network/vhub/bgpconnection)
