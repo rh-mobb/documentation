@@ -37,7 +37,7 @@ Test Client VM ──────────► Virtual hub ──────�
 
 1. Each router worker runs FRRouting (FRR) and peers with both IP addresses of the virtual hub router. Two workers give you four BGP sessions.
 2. BCC creates a primary Layer 2 CUDN and configures route advertisements. FRR advertises `10.201.0.0/16` to both hub router IPs.
-3. The Test Client VM sends a packet to `10.201.0.3`. The hub forwards it to a router worker. OVN-Kubernetes delivers it to the VM, even when the VM runs on another worker.
+3. The Test Client VM sends a packet to a VM running on ARO Virt `10.201.0.3`. The hub forwards it to a router worker. OVN-Kubernetes delivers it to the VM, even when the VM runs on another worker.
 4. The reply leaves through the hosting worker's Azure NIC with source IP `10.201.0.3`. Azure routes it through the hub to the Test Client VM.
 
 Choose one mode before creating the peers. Both use the existing vWAN hub and require the networking team to create the Azure peers in step 3.
