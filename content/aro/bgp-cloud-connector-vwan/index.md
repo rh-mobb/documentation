@@ -13,7 +13,7 @@ This guide shows how to connect virtual machines (VMs) running on OpenShift Virt
 
 If your organization has already invested in vWAN for its Azure landing zone, you can reuse the same hub and the routing policies your networking team has approved. The hub can distribute routes to your OpenShift VMs just as it distributes routes between your Azure virtual networks (VNets) and on-premises sites.
 
-Connecting the new ARO VNet to the hub gives Azure a route to the worker subnet. The OpenShift VMs use a separate address range on a ClusterUserDefinedNetwork (CUDN). You'll configure BGP Cloud Connector (BCC) in Manual mode so two ARO workers advertise that range directly to the hub router.
+Connecting the new ARO VNet to the hub gives Azure a route to the worker subnet. The OpenShift VMs use a separate address range on a ClusterUserDefinedNetwork (CUDN). You'll configure BGP Cloud Connector (BCC) in Manual or Azure mode so two ARO workers advertise that range directly to the hub router.
 
 This guide is an alternative to [Deploying BGP Cloud Connector on ARO](https://cloud.redhat.com/experts/aro/bgp-cloud-connector/). You can use your existing hub without deploying Azure Route Server.
 
@@ -40,7 +40,14 @@ Test Client VM ──────────► Virtual hub ──────�
 3. The Test Client VM sends a packet to `10.201.0.3`. The hub forwards it to a router worker. OVN-Kubernetes delivers it to the VM, even when the VM runs on another worker.
 4. The reply leaves through the hosting worker's Azure NIC with source IP `10.201.0.3`. Azure routes it through the hub to the Test Client VM.
 
-Use [Manual mode](https://github.com/openshift/bgp-cloud-connector/blob/eb6a822e21a3a70eed759e7ae9b3816d01edf488/docs/manual-platform.md) in BCC. You supply the hub router IPs and ASN. BCC manages FRR configuration, CUDNs and route advertisements in OpenShift. You manage the VNet connection, Azure BGP peers and NIC forwarding in Azure.
+Choose one mode before creating the peers. Both use the existing vWAN hub and require the networking team to create the Azure peers in step 3.
+
+| Mode | Hub discovery | Worker NIC forwarding |
+| --- | --- | --- |
+| A. Manual | Supply both router IPs and the hub ASN | Enable it yourself in step 2 |
+| B. Azure (lab validation) | BCC reads the hub and its peers | BCC reconciles forwarding on selected workers |
+
+We tested Azure mode on ARO 4.22.25 with BCC 1.2.1 and a service principal. This is a lab workaround. Confirm support with Red Hat before production use. BCC 1.2.1 omits `hubVirtualNetworkConnection.id` when creating a peer. Azure rejected that request with `HubBgpConnectionMustReferenceFullyProvisionedHubVirtualNetworkConnection`.
 
 ## Prerequisites
 
@@ -164,7 +171,9 @@ ROUTER_1_IP="<router-1-internal-ip>"
 ROUTER_2_IP="<router-2-internal-ip>"
 ```
 
-For each NIC where forwarding is disabled, run the corresponding command with the authorized worker identity.
+**Azure mode** — Keep the NIC names and IPs. Skip the manual updates below and verify forwarding after step 5.
+
+**Manual mode** — For each NIC where forwarding is disabled, run the corresponding command with the authorized worker identity.
 
 ```bash
 az network nic update -g "$MANAGED_RG" -n "$ROUTER_1_NIC" --ip-forwarding true --query enableIPForwarding
@@ -183,15 +192,33 @@ az network vhub bgpconnection list -g "$HUB_RG" --vhub-name "$HUB_NAME" \
 
 Check the existing peer names and available capacity before creating one peer per router worker. The hub supports up to eight BGP peers. Use unique names to avoid updating an existing peer.
 
+**Option A. Manual** — Set the peer names.
+
+```bash
+PEER_1="$CONNECTION_NAME-router-1"
+PEER_2="$CONNECTION_NAME-router-2"
+```
+
+**Option B. Azure** — Use the exact names BCC expects. Use the infrastructure name and replace the dots in each IPv4 address with hyphens.
+
+```bash
+INFRA_ID=$(oc get infrastructure cluster -o jsonpath='{.status.infrastructureName}')
+PEER_1="$INFRA_ID-bgp-$(echo "$ROUTER_1_IP" | tr . -)"
+PEER_2="$INFRA_ID-bgp-$(echo "$ROUTER_2_IP" | tr . -)"
+echo "$PEER_1" "$PEER_2"
+```
+
+**Both modes** — Check the names against the peer list. If a peer already exists for either IP, verify its name, ASN and connection with the networking team before proceeding. Avoid duplicate peers or overwriting existing entries.
+
 For each worker, supply its Azure NIC IP and the **ARO hub VNet connection ID**. The connection tells Azure which spoke contains the peer. In our test Azure rejected the peer request when we supplied only the IP and ASN.
 
 ```bash
 az network vhub bgpconnection create -g "$HUB_RG" --vhub-name "$HUB_NAME" \
-  -n "$CONNECTION_NAME-router-1" --peer-ip "$ROUTER_1_IP" --peer-asn "$LOCAL_ASN" \
+  -n "$PEER_1" --peer-ip "$ROUTER_1_IP" --peer-asn "$LOCAL_ASN" \
   --vhub-conn "$CONNECTION_ID" --query '[name,peerIp,provisioningState]'
 
 az network vhub bgpconnection create -g "$HUB_RG" --vhub-name "$HUB_NAME" \
-  -n "$CONNECTION_NAME-router-2" --peer-ip "$ROUTER_2_IP" --peer-asn "$LOCAL_ASN" \
+  -n "$PEER_2" --peer-ip "$ROUTER_2_IP" --peer-asn "$LOCAL_ASN" \
   --vhub-conn "$CONNECTION_ID" --query '[name,peerIp,provisioningState]'
 ```
 
@@ -234,7 +261,11 @@ oc get csv -n openshift-bgp-cloud-connector
 
 Wait for the installation to show `Succeeded`. The example uses BCC 1.2.1.
 
-## 5. Configure BCC in Manual mode
+## 5. Configure BCC
+
+Apply only one configuration. Both define the same cluster resource. If it already exists, review it before proceeding.
+
+### Option A. Manual mode
 
 Set both virtual hub router IPs as neighbors. Enable eBGP multihop because the hub router is outside the worker subnet. Omit `spec.azure` and `spec.forwardingNodeSelector` in Manual mode.
 
@@ -262,7 +293,68 @@ spec:
             remoteASN: ${HUB_ASN}
             ebgpMultiHop: true
 EOF
+```
 
+Continue with **Verify both modes** below.
+
+### Option B. Azure mode
+
+Use the same subscription for the hub and ARO in this example. Ask your Azure RBAC administrator to assign the cluster service principal a custom role scoped to this hub. Use its **object ID**. The role can read the hub and all its peer entries. It grants no peer writes. The cluster identity separately needs the worker NIC permissions in the prerequisites.
+
+```bash
+SUB_ID=$(az account show --query id -o tsv)
+SP_OBJECT_ID="<cluster-service-principal-object-id>"
+ROLE_NAME="BCC discovery $INFRA_ID"
+cat > bcc-hub-read.json <<EOF
+{
+  "Name": "$ROLE_NAME",
+  "IsCustom": true,
+  "Description": "Read the virtual hub and BGP peers",
+  "Actions": [
+    "Microsoft.Network/virtualHubs/read",
+    "Microsoft.Network/virtualHubs/bgpConnections/read"
+  ],
+  "AssignableScopes": ["/subscriptions/$SUB_ID/resourceGroups/$HUB_RG"]
+}
+EOF
+ROLE_ID=$(az role definition create --role-definition @bcc-hub-read.json --query name -o tsv)
+az role assignment create --role "$ROLE_ID" --scope "$HUB_ID" \
+  --assignee-object-id "$SP_OBJECT_ID" --assignee-principal-type ServicePrincipal
+```
+
+Allow time for RBAC propagation. Set `routeServerName` to the **existing vWAN hub name**. BCC discovers the router IPs and ASN. The forwarding selector includes the worker that hosts VMs without peering.
+
+```bash
+cat <<EOF | oc apply -f -
+apiVersion: networking.openshift.io/v1beta1
+kind: BGPCloudConfiguration
+metadata:
+  name: cluster
+spec:
+  platform: Azure
+  azure:
+    subscriptionID: "$SUB_ID"
+    resourceGroup: "$HUB_RG"
+    routeServerName: "$HUB_NAME"
+  routerNodeSelector:
+    bgp_router: "true"
+  forwardingNodeSelector:
+    workload: virt
+  bgp:
+    localASN: ${LOCAL_ASN}
+    livenessDetection: bgp-keepalive
+EOF
+
+oc wait bgpcloudconfiguration/cluster --for=condition=CloudResourcesReconciled --timeout=15m
+az network nic list -g "$MANAGED_RG" \
+  --query '[].{NIC:name,IP:ipConfigurations[0].privateIPAddress,Forwarding:enableIPForwarding}' -o table
+```
+
+Confirm forwarding is enabled on all three selected NICs. In our running cluster we disabled forwarding on one worker at a time. BCC restored it in about three to five minutes per worker. After each recovery the Test Client VM received HTTP 200 from all four guests. We tested drift recovery after switching from Manual to Azure mode. Initial enablement on a fresh cluster remains unverified.
+
+### Verify both modes
+
+```bash
 oc wait bgpcloudconfiguration/cluster --for=condition=BGPSessionsEstablished --timeout=15m
 oc get bgpcloudconfiguration cluster -o json | \
   jq -r '.status.conditions[] | select(.type=="BGPSessionsEstablished") | .message'
@@ -423,7 +515,9 @@ oc exec -n openshift-frr-k8s "$FRR_POD" -c frr -- /usr/bin/vtysh \
 
 ## 9. Maintain the connection and clean up the test
 
-When you replace a worker, verify its labels and enable forwarding on the new NIC. If a router worker's IP changes, create its replacement hub peer and verify the sessions before removing the stale peer. BCC in Manual mode does not update those Azure resources.
+When you replace a worker, verify its labels. In Manual mode enable forwarding yourself. In Azure mode verify that BCC enables it. With read-only access, the networking team still manages peer changes. Use the naming convention from step 3. If a router worker's IP changes, create its replacement hub peer and verify the sessions before removing the stale peer. BCC in Manual mode does not update those Azure resources.
+
+**Azure mode cleanup warning** — BCC blocks configuration deletion while BGPRouting resources exist. It then attempts to delete peers matching its naming convention. Read-only hub access can leave deletion pending. Coordinate teardown with the networking team before deleting the cluster configuration.
 
 To remove only the example, delete the test VM first. Delete the following network and namespace only if they are still dedicated to this test.
 
