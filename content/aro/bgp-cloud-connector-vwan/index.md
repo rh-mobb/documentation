@@ -47,17 +47,17 @@ Choose one mode before creating the peers. Both use the existing vWAN hub and re
 | A. Manual | Supply both router IPs and the hub ASN | Enable it yourself in step 2 |
 | B. Azure (lab validation) | BCC reads the hub and its peers | BCC reconciles forwarding on selected workers |
 
-We tested Azure mode on ARO 4.22.25 with BCC 1.2.1 and a service principal. This is a lab workaround. Confirm support with Red Hat before production use. BCC 1.2.1 omits `hubVirtualNetworkConnection.id` when creating a peer. Azure rejected that request with `HubBgpConnectionMustReferenceFullyProvisionedHubVirtualNetworkConnection`.
+We tested Azure mode on ARO 4.22.25 with BCC 1.2.1 and a service principal. 
 
 ## Prerequisites
 
 - An existing Standard Virtual WAN hub and a Linux Test Client VM in another connected VNet.
-- A new ARO standard architecture cluster using a service principal, with OpenShift Virtualization installed, a working pull secret and three virtualization-capable workers. See [Deploying OpenShift Virtualization on ARO](https://cloud.redhat.com/experts/aro/aro-virt/).
+- A new ARO standard architecture cluster using a service principal, with OpenShift Virtualization installed, a working pull secret and virtualization-capable workers. See [Deploying OpenShift Virtualization on ARO](https://cloud.redhat.com/experts/aro/aro-virt/).
 - A VNet eligible for a hub connection and a VM prefix that does not overlap any VNet, pod, service or connected site network.
 - OpenShift `cluster-admin` access to label nodes, install BCC and create cluster-wide networking resources.
 - Bash, Azure CLI with the `virtual-wan` extension, `oc`, `jq`, and SSH access to the Test Client VM.
 
-Allow TCP 179 between the two router workers and both hub router IPs. Allow TCP 8080 from the Test Client VM to the OpenShift VM.
+Allow TCP 179 between the two router workers and both hub router IPs. For the Test Client VM allow TCP 8080 to the OpenShift guest VM.
 
 ### Azure permissions
 
@@ -70,7 +70,7 @@ Your networking and cluster teams can perform these steps using separate identit
 | Enable worker IP forwarding | Read and write `Microsoft.Network/networkInterfaces` on the worker NICs. Linked resources can also require `Microsoft.Network/virtualNetworks/subnets/join/action` and `Microsoft.Network/loadBalancers/backendAddressPools/join/action`. |
 | Inspect the Test Client VM | Read the VM with `Microsoft.Compute/virtualMachines/read` and its NIC with `Microsoft.Network/networkInterfaces/read`. Query active routes with `Microsoft.Network/networkInterfaces/effectiveRouteTable/action`. |
 
-We used the cluster service principal for worker NIC updates. An ARO managed resource group [deny assignment](https://learn.microsoft.com/en-us/azure/role-based-access-control/deny-assignments) can block an update even when the user has Network Contributor. If this happens, have the cluster administrator perform step 2 with an authorized identity.
+We used the cluster service principal for worker NIC updates (utilizing the Manual Mode). As the ARO managed resource group [deny assignment](https://learn.microsoft.com/en-us/azure/role-based-access-control/deny-assignments) can block an update even when the user has Network Contributor.
 
 ### Check the landing zone routing policy
 
