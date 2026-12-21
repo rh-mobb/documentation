@@ -19,6 +19,28 @@ This guide is an alternative to [Deploying BGP Cloud Connector on ARO](https://c
 
 We tested ARO (standard architecture) 4.22.25 with OpenShift Virtualization 4.22.19 and BCC 1.2.1. Confirm support for your production topology with Red Hat and Microsoft.
 
+## Terminology
+
+| Term | What it means in this guide |
+| --- | --- |
+| Test Client VM | The Azure VM in a separate VNet that sends the test request. Its IP is `10.202.0.4`. |
+| Guest VM | The VM running inside OpenShift Virtualization on ARO that answers the request. Its IP is `10.201.0.3`. |
+| vWAN hub | The Azure Virtual WAN routing hub that connects the Test Client VM’s network to the ARO network. |
+| Spoke VNet | An Azure virtual network connected to the hub. The lab uses one spoke for ARO and another for the Test Client VM. |
+| Hub VNet connection | The Azure resource that links a spoke to the hub. The hub uses the ARO connection ID to identify which spoke contains the BGP peers. |
+| CUDN (ClusterUserDefinedNetwork) | An OpenShift network shared by selected namespaces. In this example it provides the Guest VM’s primary Layer 2 network. |
+| Prefix | A range of IP addresses written in CIDR notation. The prefix `10.201.0.0/16` includes the Guest VM’s IP, `10.201.0.3`. |
+| BGP (Border Gateway Protocol) | The protocol routers use to announce which IP prefixes they can reach and withdraw routes when they are no longer available. |
+| ASN (Autonomous System Number) | Identifies a routing domain in BGP. The ARO speakers use `65001` and the lab hub uses `65515`. |
+| BCC (BGP Cloud Connector) | The OpenShift Operator that configures BGP on selected workers and creates the VM network and route advertisements from a `BGPRouting` resource. |
+| FRR (FRRouting) | The routing software on each router worker that exchanges BGP updates with the hub. |
+| BGP peer | A router configured as a BGP neighbor. On the Azure side, you create one peer entry per ARO router worker. |
+| BGP session | A live connection between two BGP neighbors. Each of the two workers connects to both hub router IPs, giving four sessions. |
+| Router worker (BGP speaker) | An ARO worker that advertises the CUDN prefix and can receive traffic from the hub for the Guest VM. |
+| Forwarding-only worker | An ARO worker that can host a Guest VM and forward its traffic without establishing BGP sessions. |
+| NIC IP forwarding | An Azure network interface setting that lets a worker handle packets with a source or destination IP belonging to a Guest VM. |
+| OVN-Kubernetes | The OpenShift network plugin that delivers traffic to the Guest VM, even when it runs on a different worker from the one that received the packet. |
+
 ## Architecture
 
 The Test Client VM represents a workload reaching ARO from another location. We placed it in a separate VNet connected to the same vWAN hub. In your environment, that traffic might also originate from an on-premises site connected through ExpressRoute or VPN. The steps below validate the VNet-to-VNet path. Verify on-premises route exchange separately.
