@@ -51,7 +51,8 @@ We tested Azure mode on ARO 4.22.25 with BCC 1.2.1 and a service principal.
 
 ## Prerequisites
 
-- An existing Standard Virtual WAN hub and a Linux Test Client VM in another connected VNet.
+- An existing Standard Virtual WAN hub. For a standalone demo, create one in Step 0.
+- A Linux Test Client VM in a separate VNet. Step 0 shows how to connect that VNet to the lab hub.
 - A new ARO standard architecture cluster using a service principal, with OpenShift Virtualization installed, a working pull secret and virtualization-capable workers. See [Deploying OpenShift Virtualization on ARO](https://cloud.redhat.com/experts/aro/aro-virt/).
 - A VNet eligible for a hub connection and a VM prefix that does not overlap any VNet, pod, service or connected site network.
 - OpenShift `cluster-admin` access to label nodes, install BCC and create cluster-wide networking resources.
@@ -83,7 +84,9 @@ Check that the Test Client VM's spoke can learn the CUDN prefix and that the ARO
 
 If your landing zone requires the ARO connection to use a custom association, review the design with your networking team before proceeding. Keep existing segmentation and inspection policies in place.
 
-## 1. Connect the ARO VNet to the existing hub
+### Set the environment variables
+
+This guide assumes you are connecting a new ARO spoke to an existing vWAN hub. If you already have a hub, set the variables below and go directly to Step 1. For a lab, use new names for `HUB_RG` and `HUB_NAME` in place of the existing hub values.
 
 Use the same Bash session for the following steps. Replace the placeholders and check the current Azure subscription and OpenShift context before making changes. The example uses one Azure subscription.
 
@@ -104,6 +107,61 @@ oc whoami --show-server
 oc get nodes -o wide
 az account show --query '[name,id]' -o table
 VNET_ID=$(az network vnet show -g "$RESOURCE_GROUP" -n "$VNET_NAME" --query id -o tsv)
+```
+
+## 0. Optional lab setup — Create a Standard Virtual WAN hub and connect the ARO spoke
+
+Use this step only for a demo without an existing hub. The lab uses default routing and keeps internet egress in each spoke. You need permission to create the resource group, Virtual WAN, hub and spoke connections. The hub incurs charges while deployed.
+
+Choose a dedicated hub address range that does not overlap either spoke, your cluster networks or any VM networks. This example uses `10.250.0.0/23` in West Europe. Use two lab VNets that are eligible for hub connections.
+
+```bash
+LOCATION=westeurope
+VWAN_NAME=lab-vwan
+HUB_PREFIX=10.250.0.0/23
+
+az group create -n "$HUB_RG" -l "$LOCATION"
+az network vwan create -g "$HUB_RG" -n "$VWAN_NAME" -l "$LOCATION" --type Standard
+az network vhub create -g "$HUB_RG" -n "$HUB_NAME" -l "$LOCATION" \
+  --vwan "$VWAN_NAME" --address-prefix "$HUB_PREFIX" --sku Standard
+```
+
+Check the [virtual hub](https://learn.microsoft.com/en-us/cli/azure/network/vhub#az-network-vhub-create) before adding the spokes. Repeat the following command until the hub shows `Succeeded` and the router shows `Provisioned`.
+
+```bash
+az network vhub show -g "$HUB_RG" -n "$HUB_NAME" \
+  --query '{Hub:provisioningState,Router:routingState,IPs:virtualRouterIps}' -o json
+```
+
+Connect the ARO VNet to the hub. This creates the path to the worker subnet. BCC and the BGP peers will advertise the VM network later.
+
+```bash
+HUB_ID=$(az network vhub show -g "$HUB_RG" -n "$HUB_NAME" --query id -o tsv)
+TABLE_ID="$HUB_ID/hubRouteTables/defaultRouteTable"
+az network vhub connection create -g "$HUB_RG" --vhub-name "$HUB_NAME" \
+  -n "$CONNECTION_NAME" --remote-vnet "$VNET_ID" --internet-security false \
+  --associated-route-table "$TABLE_ID" --propagated-route-tables "$TABLE_ID" \
+  --labels default --query '[name,provisioningState]'
+```
+
+Connect the separate VNet that hosts the Test Client VM. Use the resource group of its VNet, which can differ from the VM resource group.
+
+```bash
+CLIENT_VNET_ID=$(az network vnet show -g "<test-client-vnet-resource-group>" \
+  -n "<test-client-vnet-name>" --query id -o tsv)
+az network vhub connection create -g "$HUB_RG" --vhub-name "$HUB_NAME" \
+  -n lab-client-spoke --remote-vnet "$CLIENT_VNET_ID" --internet-security false \
+  --associated-route-table "$TABLE_ID" --propagated-route-tables "$TABLE_ID" \
+  --labels default --query '[name,provisioningState]'
+```
+
+Once both connections show `Succeeded`, skip Step 1a and continue with Step 1b.
+
+## 1. Connect and verify the ARO spoke
+
+### 1a. Connect to an existing hub
+
+```bash
 HUB_ID=$(az network vhub show -g "$HUB_RG" -n "$HUB_NAME" --query id -o tsv)
 az network vhub connection list -g "$HUB_RG" --vhub-name "$HUB_NAME" \
   --query '[].{Name:name,VNet:remoteVirtualNetwork.id,State:provisioningState}' -o table
@@ -120,6 +178,8 @@ az network vhub connection create -g "$HUB_RG" --vhub-name "$HUB_NAME" \
   --associated-route-table "$TABLE_ID" --propagated-route-tables "$TABLE_ID" \
   --labels default --query '[name,provisioningState]'
 ```
+
+### 1b. Verify the connection and discover the BGP endpoints
 
 Read the connection ID and both BGP endpoints. Continue only when the connection shows `Succeeded`, the remote VNet matches `VNET_ID`, and the router has two distinct IPv4 addresses. Choose a local ASN different from the hub ASN and outside Azure's reserved ranges.
 
