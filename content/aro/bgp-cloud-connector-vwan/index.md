@@ -111,7 +111,7 @@ az account show --query '[name,id]' -o table
 VNET_ID=$(az network vnet show -g "$RESOURCE_GROUP" -n "$VNET_NAME" --query id -o tsv)
 ```
 
-## 0. Optional lab setup — Create a Standard Virtual WAN hub and connect the ARO spoke
+## 0. (Optional lab setup) Create a Standard Virtual WAN hub and connect the ARO spoke
 
 Use this step only for a demo without an existing hub. The lab uses default routing and keeps internet egress in each spoke. You need permission to create the resource group, Virtual WAN, hub and spoke connections. The hub incurs charges while deployed.
 
