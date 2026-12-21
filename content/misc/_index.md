@@ -10,7 +10,7 @@ skipMetadata: true
 ## Misc Topics:
 
 * [Common Managed OpenShift References/Tasks](./references.md)
-* [Cost Management for Cloud Services](./cost-management)
+* [Cost Management for Azure Red Hat OpenShift](./cost-management)
 * [Azure DevOps with Managed OpenShift](./azure-dev-ops-with-managed-openshift)
 * [Custom TLS Ciphers](./tls-cipher-customization)
 * [K8s Secret Store CSI](./secrets-store-csi)
