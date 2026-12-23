@@ -1,6 +1,6 @@
 ---
 date: "2026-12-17"
-title: "Routing Inter-CUDN Traffic Through an Azure Hub Firewall on ARO Standard"
+title: "Routing Inter-CUDN Traffic Through an Azure Hub NVA on ARO Standard"
 tags: ["ARO"]
 authors:
   - Diana Sari
@@ -21,7 +21,7 @@ We tested this path on Azure Red Hat OpenShift (ARO) Standard:
 The test used BGP Cloud Connector to advertise both CUDN prefixes. Two user-defined routes (UDRs) on the ARO worker subnet sent those prefixes to a Linux network virtual appliance (NVA) in a peered hub virtual network. The NVA used routes learned from Azure Route Server for the return path. It forwarded packets without source NAT (SNAT) or destination NAT (DNAT).
 
 {{< alert state="warning" >}}
-<p>This design requires the unsupported OVN-Kubernetes setting <code>advertised-udn-isolation-mode: loose</code>. A production deployment requires a customer-specific, Red Hat-approved SUPPORTEX that explicitly covers this setting and use case. An exception approved for another customer or OpenShift version does not apply.</p>
+<p>This design requires the unsupported OVN-Kubernetes setting <code>advertised-udn-isolation-mode: loose</code>. A production deployment requires a customer-specific, Red Hat-approved support exception that explicitly covers this setting and use case. An exception approved for another customer or OpenShift version does not apply.</p>
 <p>The exception is for loose advertised-CUDN isolation. It does not mean that BGP Cloud Connector is generally unsupported. This article describes an engineering test, not a generally supported reference architecture. Keep strict isolation enabled unless Red Hat has approved the exception for your environment.</p>
 {{< /alert >}}
 
@@ -62,9 +62,9 @@ Complete the common BGP setup in [Deploying BGP Cloud Connector on ARO Standard]
 - the ARO worker subnet has a dedicated route table.
 - the hub address space does not overlap the ARO VNet, service network, cluster network, either CUDN, or connected Azure networks.
 - the NVA subnet can use routes propagated from the spoke Route Server.
-- for production use, a customer-specific, Red Hat-approved SUPPORTEX covers `advertised-udn-isolation-mode: loose` on the deployed OpenShift version.
+- for production use, a customer-specific, Red Hat-approved support exception covers `advertised-udn-isolation-mode: loose` on the deployed OpenShift version.
 
-The commands require Azure CLI, `oc`, `jq`, `rg`, SSH access to the private NVA, and an explicit kubeconfig for the intended cluster. Record every resource owner before changing Azure resources.
+The commands require Azure CLI, `oc`, `jq`, `rg`, SSH access to the private NVA, and an explicit kubeconfig for the intended cluster.
 
 ## 1. Confirm the BGP and CUDN baseline
 
@@ -207,8 +207,6 @@ case "${CUDN2_IP}" in 10.202.*) ;; *) echo 'Unexpected CUDN 2 IP' >&2; exit 1 ;;
 printf 'CUDN1_IP=%s\nCUDN2_IP=%s\n' "${CUDN1_IP}" "${CUDN2_IP}"
 ```
 
-Our pods received `10.201.0.4` and `10.202.0.3`. The inline nftables and curl commands below use the exported values, so they also work when the assigned addresses differ.
-
 Continue only after Azure Route Server and the relevant NIC effective routes show both `/16` prefixes through both router workers.
 
 ## 2. Create the peered hub and NVA
@@ -222,7 +220,7 @@ We created these experiment-owned Azure resources:
 - an NSG that allowed SSH only from the existing jump host and TCP 8080 only for the two test pod addresses
 - two VNet peerings between the ARO spoke and the hub
 
-Provision those resources with your normal Azure tooling. Keep them separate from ARO-managed resources. The following Azure CLI commands are examples of the important settings, not a complete deployment script:
+Provision the hub VNet, NVA, NIC, and NSG in a customer-owned resource group, not in the ARO managed resource group. The following Azure CLI commands are examples of the important settings, not a complete deployment script:
 
 ```bash
 export SPOKE_RESOURCE_GROUP="<spoke-resource-group>"
@@ -265,7 +263,7 @@ az network nic update \
 
 The spoke-to-hub peering allowed gateway transit. The hub-to-spoke peering used the remote gateway so the NVA subnet could receive routes propagated from the spoke Route Server.
 
-Do not add worker-subnet routes yet. First confirm that the NVA receives usable routes to both CUDNs:
+Before adding worker-subnet routes, first confirm that the NVA receives usable routes to both CUDNs:
 
 ```bash
 az network nic show-effective-route-table \
@@ -278,14 +276,14 @@ az network nic show-effective-route-table \
      .nextHopType, (.nextHopIpAddress | join(","))] | @tsv'
 ```
 
-In our test, both `/16` routes were `Active`, used next-hop type `VirtualNetworkGateway`, and listed router workers `10.0.2.5` and `10.0.2.4`. Stop if the NVA does not learn both routes. Do not compensate by adding the worker steering routes to the NVA subnet.
+Both `/16` routes must be `Active`, use next-hop type `VirtualNetworkGateway`, and list next-hop addresses that match the NIC addresses of the ARO workers labeled as router nodes. Stop if the NVA does not learn both routes. Do not compensate by adding the worker steering routes to the NVA subnet.
 
 ## 3. Configure forwarding and the firewall policy
 
-We enabled Linux forwarding and created one experiment-owned nftables table. We did not create a NAT table:
+Enable Linux forwarding and create one experiment-owned nftables table. Do not create a NAT table:
 
 ```bash
-export NVA_SSH_TARGET="azureuser@10.10.0.4"
+export NVA_SSH_TARGET="azureuser@${NVA_IP}"
 ssh "${NVA_SSH_TARGET}" 'sudo sysctl -w net.ipv4.ip_forward=1'
 
 ssh "${NVA_SSH_TARGET}" \
@@ -305,7 +303,7 @@ ssh "${NVA_SSH_TARGET}" \
   'sudo nft list table inet inter_cudn_transit'
 ```
 
-Use an SSH configuration with the existing jump host as `ProxyJump` when the NVA is private. Do not place private keys or credentials in scripts or shell history.
+The tested NVA had no public IP and was accessed through an existing jump host. Configure SSH to reach the NVA using your environment's private management path. Do not place private keys or credentials in scripts or shell history.
 
 These rules cover only the two tested pod addresses and TCP port 8080. Adjusting the rules for other endpoints was not tested.
 
@@ -368,7 +366,7 @@ az network nic show-effective-route-table \
      .nextHopType, (.nextHopIpAddress | join(","))] | @tsv'
 ```
 
-The worker NICs must show the UDRs as `Active`, with `VirtualAppliance` next hop `10.10.0.4`. The equal-prefix BGP routes were present but `Invalid` on those NICs because Azure selected the UDRs. The NVA NIC must still show the BGP-learned `/16` routes as active. This difference is what keeps the path loop-free.
+The worker NICs must show the UDRs as `Active`, with `VirtualAppliance` next hop `${NVA_IP}`. The equal-prefix BGP routes were present but `Invalid` on those NICs because Azure selected the UDRs. The NVA NIC must still show the BGP-learned `/16` routes as active. The worker routing context therefore sends inter-CUDN traffic to the NVA, while the separate NVA-subnet routing context sends it back through the ARO router workers. Because the NVA subnet does not use the worker-subnet UDRs, the packet does not loop back to the NVA.
 
 ## 5. Temporarily enable loose isolation
 
@@ -389,7 +387,7 @@ oc exec -n bgp-test-cudn2 cudn2-http -- \
 Both commands timed out in strict mode.
 
 {{< alert state="warning" >}}
-<p>This setting is unsupported. Use it only in a disposable test environment unless a customer-specific, Red Hat-approved SUPPORTEX covers production use. Prepare an independent rollback process before applying it. Delete the ConfigMap immediately if reconciliation or cluster health changes unexpectedly.</p>
+<p>This setting is unsupported. Use it only in a disposable test environment unless a customer-specific, Red Hat-approved support exception covers production use. Roll back by deleting this ConfigMap, waiting for the Network Operator to reconcile, and verifying that strict isolation is restored. Delete the ConfigMap immediately if reconciliation or cluster health changes unexpectedly.</p>
 {{< /alert >}}
 
 Apply only the tested OpenShift 4.22 ConfigMap mechanism:
@@ -406,7 +404,7 @@ data:
 EOF
 ```
 
-Do not use `spec.unsupportedConfigOverrides`. Wait for the Network Operator and OVN-Kubernetes to reconcile before testing:
+Wait for the Network Operator and OVN-Kubernetes to reconcile before testing:
 
 ```bash
 oc wait clusteroperator/network --for=condition=Available=True --timeout=10m
@@ -635,7 +633,7 @@ We tested only the topology and versions listed in this article. We did not test
 - IPv6, UDP, or ports other than TCP 8080
 - overlapping CUDN or connected-network prefixes
 - more than two CUDNs
-- a supported production deployment without a customer-specific SUPPORTEX
+- a supported production deployment without a customer-specific support exception
 
 The test does not establish supportability for the worker-subnet UDR and peered-hub design. Confirm the complete design with Red Hat and Microsoft before production use.
 
